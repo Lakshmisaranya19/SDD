@@ -8,7 +8,7 @@ The proposed platform is one cohesive learning application with a Content Layer 
 
 ## What we learned
 
-The reference is a static, client-rendered learning SPA for a 40-lesson system-design course. It uses a single application shell and one lesson-player pattern across the curriculum.
+**Designed to Scale** is the reference application: an interactive, browser-based learning application with module and lesson navigation. It contains the **System Design** course, with 9 modules, 40 lessons and 445 reported steps. The application uses a shared shell and lesson-player pattern across the curriculum.
 
 Confirmed from existing evidence:
 - 9 modules and 40 lessons

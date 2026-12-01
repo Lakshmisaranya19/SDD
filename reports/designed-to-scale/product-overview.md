@@ -4,7 +4,7 @@
 
 ## Product purpose
 
-The website is an interactive system-design course named "System Design", authored by Dilum Sanjaya. [REPORT.md](REPORT.md) and `index.html` describe it as a free, bilingual-by-design course with animated diagrams and step-by-step explanations.
+**Designed to Scale** is the reference application, accessible at `https://designed-to-scale.vercel.app/`. It contains a course titled **System Design**, authored by Dilum Sanjaya. [REPORT.md](REPORT.md) and `index.html` describe it as a free, bilingual-by-design course with 9 modules, 40 lessons, animated diagrams and step-by-step explanations.
 
 The educational subject includes:
 - Foundations

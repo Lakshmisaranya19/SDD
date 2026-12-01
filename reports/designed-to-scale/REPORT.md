@@ -24,9 +24,9 @@ Evidence: `ev_b2071153…f20e29` (target list), `ev_d411a24d…450c6` (page insp
 
 ---
 
-## 1. Website Overview
+## 1. Reference Application Overview
 
-**System Design — an interactive course** by Dilum Sanjaya. Free, bilingual-by-design (22 locales) interactive system-design course. Each lesson is a step-by-step animated SVG diagram (1→N steps) with a written guide, learning goals, metrics chips, and a timeline. Additional sections: Practice, Design Lab, Cheatsheets.
+**Designed to Scale** is the reference application. It contains **System Design — an interactive course** by Dilum Sanjaya. The course is free and bilingual-by-design (22 locales). Each lesson is a step-by-step animated SVG diagram (1→N steps) with a written guide, learning goals, metrics chips, and a timeline. Additional interface sections: Practice, Design Lab, Cheatsheets.
 
 Public metadata (from `index.html`) **[Confirmed]**:
 - Canonical URL `https://designed-to-scale.vercel.app/`
