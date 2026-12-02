@@ -9,9 +9,9 @@ The purpose of this document is to define the application requirements across th
 
 - **Content Authoring (CA):** Enables content authors to create, organize and configure learning content. It defines what should be taught and supplies the required learning information.
 - **Application Rendering (AR):** Enables learners to access, understand and interact with the authored learning content through the application's user interface.
-- **Shared Content Contract (SC):** Establishes a common agreement between the authoring and rendering layers so that both understand and interpret the same content structures, identifiers, types and meaning.
+- **Shared Content Contract (SC):** Ensures consistency and compatibility between the content produced by the authoring layer and the expectations of the rendering layer through agreed rules, constraints and validation.
 
-Together, these three responsibilities define how learning content is authored, represented consistently and presented to learners.
+Together, these three responsibilities describe how learning content is authored, checked for consistency and compatibility, and presented to learners.
 
 This document records the requirements, corresponding features, capabilities, explanations and examples for each responsibility, along with the decisions and clarifications made during review.
 
@@ -159,74 +159,100 @@ This is a broad requirement category, not a claim that every course needs a spec
 
 # 9. Shared Content Contract requirements
 
-**Purpose:** Establish a common agreement between the Content Authoring and Application Rendering layers so that both understand the same content structure, identifiers, types and meaning.
+**Purpose:** Ensure that the content produced by the Content Authoring layer is consistently understood and supported by the Application Rendering layer.
 
-The shared content contract is not another authoring interface or rendering feature. It defines the rules and formats that both sides must follow.
+The Shared Content Contract establishes the agreed rules and constraints that both layers must follow. It ensures that the content authored by CA can be correctly recognized, interpreted and rendered by AR.
+
+The contract does not create or author the course, lesson content, visualization, animation or presentation template. Those are responsibilities of Content Authoring. Instead, it ensures that the authored information conforms to what the rendering application expects and can support.
 
 | ID and application requirement | Corresponding feature | Capabilities | Explanation and example |
 |---|---|---|---|
-| **SC-01. The authoring and rendering layers must agree on the structure of a course.** | Standardized course content format | Course schema definition, module schema definition, lesson schema definition and structural validation. | Defines how course, module and lesson information is represented. **Example:** Both layers recognize that a Docker course contains modules and each module contains lessons. |
-| **SC-02. Both layers must understand the structure and types of lesson content consistently.** | Standardized lesson content format | Content type definitions, heading definitions, paragraph definitions, step definitions, callout definitions and content schema validation. | Defines supported lesson content elements and their expected structure. **Example:** The authoring layer defines a Docker lesson with headings, paragraphs, steps and warnings; the rendering layer recognizes and displays those elements. |
-| **SC-03. Both layers must identify course and content elements consistently.** | Stable content identification | Unique identifier definitions, identifier validation and reference resolution. | Ensures content elements can be referenced consistently without relying on display names. **Example:** A lesson identified as `docker-container-lifecycle` retains the same identifier even if its displayed title changes. |
-| **SC-04. Both layers must understand visualization data consistently.** | Standardized visualization data format | Entity definitions, entity-type definitions, relationship definitions, visualization configuration definitions and visualization schema validation. | Defines how visual objects and their relationships are represented. **Example:** Both layers understand that `container-01` is a Container entity connected to `image-01`, an Image entity. |
-| **SC-05. Both layers must understand interactive sequences, states and transitions consistently.** | Standardized interaction and animation format | State definitions, event definitions, transition definitions, sequence definitions and validation rules. | Defines how interactive states and transitions are described. **Example:** Both layers understand the sequence of a Docker image being selected, a container being created and the container entering the running state. |
-| **SC-06. Both layers must agree on the capabilities required by authored content.** | Capability declaration contract | Capability identifiers, capability metadata, configuration definitions, dependency declarations and capability compatibility rules. | Defines how required capabilities are identified and interpreted. This does not necessarily mean the author manually selects every capability; the system may derive requirements from authored content. **Example:** A Docker lesson containing visualization and animation data requires compatible visualization and animation playback capabilities. |
-| **SC-07. Both layers must identify and interpret the selected UI template consistently.** | UI template declaration | Template identifiers, template configuration definitions, supported configuration options and compatibility rules. | Defines how the selected presentation template is identified and configured. **Example:** The Docker course declares the `learning-studio` template, and the rendering application recognizes which template to use. |
-| **SC-08. Both layers must agree on how externally provided assets are referenced.** | Asset reference contract | Asset identifiers, asset type definitions, asset reference definitions, reference resolution and asset validation. | Defines how externally supplied images or other supported assets are identified and referenced. **Example:** A Docker lesson references an externally supplied architecture image using an asset identifier. This does not define how renderer-generated diagrams are drawn. |
-| **SC-09. Authored content must be checked against the agreed content rules.** | Contract and content validation rules | Schema rules, required-field rules, type constraints, reference constraints and compatibility constraints. | Defines the rules used by application validation to identify invalid or incompatible content. **Example:** A Docker lesson references a visualization entity that does not exist; validation detects the invalid reference using the contract rules. |
-| **SC-10. Learning content must remain independent of a particular application implementation.** | Application-independent content format | Framework-independent data structures, separation of content and presentation, standardized data definitions and implementation-independent references. | Ensures content does not depend on a particular frontend framework or rendering implementation. **Example:** The same Docker lesson content can be consumed by another compatible rendering application without rewriting the lesson content. |
+| **SC-01. Authored course structures must be compatible with the structures recognized by the rendering application.** | Course structure consistency validation | Course hierarchy validation, module and lesson relationship validation, structural compatibility checks. | Ensures that the course, module and lesson hierarchy created through Content Authoring can be correctly recognized by Application Rendering. **Example:** If a Docker course contains modules and lessons, the contract ensures that their relationships follow the agreed structure expected by the renderer. |
+| **SC-02. Authored lesson content must use content types and structures supported by the rendering application.** | Lesson content compatibility validation | Content type validation, structural validation, supported element validation and content compatibility checks. | Ensures that lesson elements created by the authoring layer can be correctly recognized and displayed by the rendering layer. **Example:** If a Docker lesson contains headings, paragraphs, steps and warnings, the contract ensures that these elements follow the agreed representation expected by the renderer. |
+| **SC-03. Course and content elements must be identifiable consistently across both layers.** | Content identity and reference validation | Identifier uniqueness checks, identifier consistency checks, reference integrity validation and reference resolution checks. | Ensures that both layers refer to the same course, module, lesson and content elements without relying on their displayed names. **Example:** A lesson identified as `docker-container-lifecycle` retains a consistent identifier when the rendering application reads it, even if its displayed title changes. |
+| **SC-04. Authored visualization information must be compatible with the visualization data expected by the rendering application.** | Visualization compatibility validation | Entity type validation, relationship validation, visualization structure validation and configuration compatibility checks. | Ensures that the visualization information supplied by the author can be correctly interpreted by the renderer. **Example:** If the author defines a Container entity connected to an Image entity, the contract ensures that the entity types and relationship follow the agreed representation expected by the visualization renderer. |
+| **SC-05. Authored interactive sequences, states and transitions must be compatible with the rendering application's supported interaction and animation mechanisms.** | Interaction and animation compatibility validation | State validation, event validation, transition validation, sequence validation and interaction compatibility checks. | Ensures that the states and transitions configured by the author can be correctly interpreted and processed by the rendering application. **Example:** If the author configures a sequence showing an image being selected, a container being created and the container entering a running state, the contract ensures that the sequence follows the agreed representation expected by the renderer. |
+| **SC-06. Capabilities required by authored content must be supported by the rendering application.** | Capability compatibility validation | Capability identification, capability availability checks, dependency validation and capability compatibility checks. | Ensures that the rendering application has the capabilities required to present the authored content. The required capabilities may be derived from the authored content; this does not necessarily require the author to select them manually. **Example:** If a Docker lesson contains visualization and animation information, the contract helps verify that the rendering application supports the required visualization and animation capabilities. |
+| **SC-07. The UI template selected and configured during authoring must be recognized and supported by the rendering application.** | UI template compatibility validation | Template identification validation, template availability checks, configuration validation and template compatibility checks. | Ensures that the template selected by the author can be recognized and correctly used by the rendering application. **Example:** If the author selects the `learning-studio` template for a Docker course, the contract ensures that the renderer recognizes the template identifier and receives a compatible configuration. |
+| **SC-08. Externally provided learning assets associated with authored content must have valid and resolvable references.** | Asset reference validation | Asset identifier validation, asset type validation, reference integrity checks and asset availability or resolution checks. | Ensures that assets associated with lessons can be correctly identified and retrieved by the rendering application. **Example:** If a Docker lesson references an externally supplied architecture image, the contract ensures that the reference is valid and can be resolved by the renderer. This does not define how renderer-generated diagrams are drawn. |
+| **SC-09. Authored content must be validated against the agreed content rules before it is accepted or published.** | Shared content validation | Required-field validation, structural validation, type constraints, reference constraints and compatibility validation. | Ensures that invalid or incompatible content is detected before it reaches the learner. The contract provides the rules for validation, while the application executes the checks and reports errors. **Example:** If a Docker lesson references a visualization entity that does not exist, the application detects the invalid reference using the agreed contract rules. |
+| **SC-10. Authored learning content must remain independent of implementation-specific details of the rendering application.** | Application-independent content representation | Separation of content and presentation, framework-independent content structures, implementation-independent content representation and compatibility validation. | Ensures that learning content is represented independently of the internal frontend technology used by the rendering application. The author defines the learning content without needing to know how the renderer implements its presentation. **Example:** A Docker lesson containing headings, paragraphs, steps and visualization information is authored as structured content rather than being tied directly to React components or frontend-specific code. |
 
 ## 10. Shared Content Contract — review notes
 
-### 10.1 SC-04 versus AR-03 — Data definition versus visual rendering
+### 10.1 SC-04 versus AR-03 — Visualization compatibility versus visual rendering
 
-- **SC-04:** Defines how visualization data is structured and understood.
-- **AR-03:** Uses that data to render the actual visualization.
+- **CA-05:** The author defines the visualization information, including entities and relationships.
+- **SC-04:** Ensures that the authored visualization information follows the agreed representation expected by the renderer.
+- **AR-03:** Recognizes that information and renders the actual visualization.
 
-The contract defines what an entity, entity type and relationship mean. The rendering application uses those definitions to draw the Docker Image and Container diagram.
+**Example:** The author defines a Docker Image entity and a Container entity and specifies their relationship. The contract checks that the authored information is compatible with what the visualization renderer expects. The rendering application then draws the diagram.
 
 ### 10.2 CA-06 versus SC-05 versus AR-06 — Animation responsibility split
 
 | Responsibility | What it does | Docker example |
 |---|---|---|
-| Content Authoring — CA-06 | Author defines the intended animation sequence. | Defines image selection → container creation → running state. |
-| Shared Contract — SC-05 | Defines how states and transitions are represented. | Establishes the agreed structure for those states and transitions. |
-| Application Rendering — AR-06 | Plays the animation. | Visually animates the container creation sequence. |
+| Content Authoring — CA-06 | Author defines the intended animation sequence, states and transitions. | Defines image selection → container creation → running state. |
+| Shared Content Contract — SC-05 | Checks that the authored sequence, states and transitions follow the agreed representation supported by the renderer. | Validates that the sequence can be interpreted by the rendering application. |
+| Application Rendering — AR-06 | Recognizes and plays the animation sequence. | Visually animates the container creation sequence. |
 
-### 10.3 SC-06 — Capability declaration does not mean duplicate authoring
+### 10.3 SC-06 — Capability compatibility does not mean duplicate authoring
 
 CA-09 was removed as a separate authoring requirement because requiring authors to manually select capabilities could duplicate work already covered by CA-04, CA-05 and CA-06.
 
-SC-06 has a different purpose: the application needs a consistent way to determine and communicate which capabilities are required. For example, if a lesson contains animation data, the system should identify that animation playback support is required.
+SC-06 has a different responsibility. It ensures that the capabilities required by authored content are available and supported by the rendering application.
 
-### 10.4 SC-09 — Rules versus validation execution
+For example, if a lesson contains visualization and animation information, the application must have compatible visualization and animation capabilities to present that lesson.
 
-- **Shared content contract:** Defines what is valid.
-- **Application validation logic:** Checks whether content follows those rules and reports errors.
-- **Author:** Receives errors and corrects the content.
+The author defines the learning content. The system can identify the required capabilities from that content, and the contract helps validate compatibility with the renderer.
 
-The contract does not itself execute validation.
+### 10.4 SC-07 — Template selection versus template compatibility
+
+- **CA-08:** The author selects and configures a supported presentation template.
+- **SC-07:** Ensures that the selected template and its configuration are recognized and supported by the rendering application.
+- **AR-13:** Uses the selected template to render the course.
+
+For example, if the author selects the `learning-studio` template, the contract checks that the renderer recognizes that template and supports its configuration. The renderer is responsible for displaying the course using it.
+
+### 10.5 SC-09 — Validation rules versus validation execution
+
+- **Content Authoring:** Creates or corrects the authored content.
+- **Shared Content Contract:** Provides the agreed rules and constraints used to check content consistency and compatibility.
+- **Application:** Executes validation against those rules and reports errors.
+
+The contract does not itself execute validation. It provides the common expectations against which the application checks authored content.
+
+**Example:** If a lesson references a visualization entity that does not exist, the application detects and reports the invalid reference using the agreed contract rules.
+
+### 10.6 SC-10 — Content independence from rendering implementation
+
+The author should define learning content without depending on the internal implementation of the rendering application.
+
+The contract helps maintain this separation by ensuring that authored content uses an implementation-independent representation.
+
+For example, a Docker lesson should describe its headings, paragraphs, steps and visualization information as structured learning content, rather than requiring the author to write React-specific components or frontend-specific code.
 
 ## 11. How the three responsibilities connect
 
 Consider one Docker example:
 
 1. **Content Authoring:** The author creates a Docker lesson, defines its steps, specifies Image and Container entities, configures the intended animation sequence and selects a UI template.
-2. **Shared Content Contract:** Defines the course structure, content types, entity and relationship formats, state and transition formats, identifiers, and template declaration.
+2. **Shared Content Contract:** Ensures that the authored course structure, content types, visualization information, animation sequences, identifiers and template selection follow the agreed rules and are compatible with what the rendering application expects.
 3. **Application Rendering:** Reads the authored content and selected template, displays the lesson, draws the Docker diagram, plays the animation and allows the learner to navigate between steps.
 
 ## 12. Consolidated responsibility boundaries
 
 | Concern | Content Authoring (CA) | Shared Content Contract (SC) | Application Rendering (AR) |
 |---|---|---|---|
-| Course structure | Creates courses, modules and lessons. | Defines the agreed course/module/lesson structure. | Displays and navigates the hierarchy. |
-| Lesson content | Authors headings, text, sections, steps and callouts. | Defines supported content types and structures. | Interprets and displays the content. |
-| Visualization | Defines visual entities, relationships and relevant data. | Defines the visualization data format and meaning. | Generates and displays the visual representation. |
-| Animation | Defines intended states, transitions and sequences. | Defines how states and transitions are represented. | Plays the animation and handles playback. |
-| UI templates | Selects and configures a supported template. | Defines template identifiers and configuration structure. | Resolves and renders the selected template. |
-| External assets | Associates externally provided assets with content, where supported. | Defines how those assets are referenced. | Retrieves and displays the referenced assets. |
-| Validation | Creates or corrects content based on reported errors. | Defines structures and constraints used for validation. | Executes validation and reports errors. |
-| Learner progress | Not responsible for the rendering mechanism. | Defines shared content identity where needed for progress references. | Tracks and presents learner progress. |
+| Course structure | Creates courses, modules and lessons. | Validates that the authored course/module/lesson hierarchy is compatible with the structure recognized by the renderer. | Recognizes, displays and provides navigation through the hierarchy. |
+| Lesson content | Authors headings, text, sections, steps and callouts. | Validates that authored content elements use supported types and structures. | Recognizes, interprets and displays the content. |
+| Visualization | Defines visual entities, relationships and relevant data. | Validates that authored visualization information is compatible with the renderer's expectations. | Recognizes the visualization information and generates and displays the visual representation. |
+| Animation | Defines intended states, transitions and sequences. | Validates that authored states, transitions and sequences are compatible with the renderer's expectations. | Recognizes and plays the animation. |
+| UI templates | Selects and configures a supported template. | Validates that the selected template and its configuration are recognized and supported by the renderer. | Recognizes and renders the course using the selected template. |
+| External assets | Associates externally provided assets with content, where supported. | Validates that asset references are valid and resolvable. | Retrieves and displays the referenced assets. |
+| Capabilities | Authors the content that requires particular learning capabilities. | Validates that capabilities required by authored content are supported by the rendering application. | Provides the required rendering and interaction capabilities. |
+| Validation | Creates or corrects content based on reported errors. | Provides the agreed rules and constraints used for validation. | Executes validation and reports errors. |
+| Learner progress | Authors the learning content and maintains its content identity. | Ensures that shared content identifiers remain consistent where they are used as references for progress tracking. | Tracks and presents learner progress. |
 
 ## 13. Scope and evidence note
 
