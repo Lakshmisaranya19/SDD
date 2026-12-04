@@ -30,7 +30,7 @@ A capability is not necessarily a separate screen or feature. It is an ability t
 
 | ID and application requirement | Corresponding feature | Capabilities | Explanation and example |
 |---|---|---|---|
-| **CA-01. Authors must be able to create and manage courses.** | Course management | Course creation, editing, deletion, and metadata management (such as title, description, level, and duration). | Allows an author to create and maintain a course. **Example:** Creating a Docker course titled “Docker for Beginners”, with a description, beginner level, and estimated duration. |
+| **CA-01. Authors must be able to create and manage courses.** | Course management | Course creation, Draft course editing, course deletion, and metadata management (such as title, description, level, and duration). | Allows an author to create and maintain a course before publication. **Example:** Creating a Docker course titled “Docker for Beginners”, with a description, beginner level, and estimated duration. For the MVP, authors can modify a course only while it is in Draft status. Once published, the course cannot be edited through the application. |
 | **CA-02. Authors must be able to organize courses into modules and lessons.** | Course structure management | Module creation, lesson creation, ordering, hierarchy management, and stable identification. | Allows an author to divide a course into logical learning units. **Example:** Organizing the Docker course into modules such as Docker Fundamentals, Images, Containers, and Docker Networking, with individual lessons under each module. |
 | **CA-03. Authors must be able to define learning objectives and expected outcomes.** | Learning objectives management | Objective creation, editing, grouping, and association with lessons. | Defines what learners should understand or achieve. **Example:** Adding an objective to a Docker Images lesson: “Understand how Docker images are created and used to start containers.” |
 | **CA-04. Authors must be able to create structured lesson content.** | Lesson content authoring | Heading management, text authoring, section creation, step definition and ordering, callout authoring, and structured content configuration. | Allows authors to explain concepts in an organized format instead of writing one large block of text. **Example:** Creating a lesson about Docker images with headings, explanations, ordered learning steps, and important notes. Authors define and manage the lesson steps here. |
@@ -81,6 +81,20 @@ The correct responsibility split is:
 - **Shared content contract:** Defines the agreed content structures, types, and constraints against which validation can be performed.
 
 For example, if a lesson references an entity that does not exist, the application should detect and report that invalid reference. The author should not be expected to discover it through manual checking.
+
+### 4.4 Course Editing After Publication — MVP Restriction
+
+For the MVP, course editing is supported only while a course is in Draft status.
+
+After successful publication:
+- The course becomes available to learners.
+- The Content Author cannot edit the published course through the application.
+- The application must not provide an Edit action for a Published course.
+- Modifying published lessons, course structure, associated assets, or UI Template settings is not supported.
+
+This restriction avoids introducing the complexity of changing course content while learners may be actively consuming it and while learner progress is being maintained.
+
+The behaviour for editing and republishing published courses, including the effect on active learner sessions and persisted progress, is deferred for future scope discussion.
 
 ## 5. Important responsibility boundaries
 

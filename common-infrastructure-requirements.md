@@ -65,7 +65,7 @@ Infrastructure required to support course creation and management.
 |---|---|---|
 | AI-01 | Author Authentication | Provides a mechanism to identify and authenticate course authors. Authoring functionality must be protected from unauthorized access. |
 | AI-02 | Course Creation | Provides the ability to create a new course. |
-| AI-03 | Course Editing | Allows authors to modify existing course content and structure. |
+| AI-03 | Draft Course Editing | Allows Content Authors to modify course content and structure while the course is in Draft status. Editing an already published course is not supported in the MVP. |
 | AI-04 | Course Structure Management | Manages the organization of courses into sections, steps, and other supported content structures. |
 | AI-05 | Draft Management | Supports saving and managing courses that are still being authored and are not yet published. |
 | AI-06 | Content Authoring Interface | Provides the interface through which authors create and organize supported course content. |
@@ -447,6 +447,29 @@ Rendering means translating the interpreted content into visible user-interface 
 For the current architecture, interpretation and rendering are retained under a single requirement: LI-04 Course Rendering.
 
 The application runtime interprets the authored course content, resolves its associated assets, and renders it using the supported UI components.
+
+### 4.8 Course Editing After Publication
+
+**Related Requirements:** AI-03, AI-05, CMI-05
+
+For the MVP, course editing is permitted only while a course is in Draft status.
+
+Once a course is successfully published:
+
+- The published course becomes available to learners.
+- The Content Author cannot edit or modify the published course through the application.
+- The application must not provide an Edit action for a Published course.
+- Changes to published lessons, course structure, assets, and UI Template configuration are not supported.
+
+**Reason for the decision:**
+
+A learner may be actively consuming a course when its author wants to modify it. Supporting such modifications introduces additional complexity around active learner sessions and the interpretation of previously recorded learner progress.
+
+The MVP therefore does not support editing or republishing already published courses.
+
+This restriction does not prevent authors from correcting validation errors in Draft courses before their first successful publication.
+
+Editing published courses and the associated learner-progress behaviour may be reconsidered as a future scope item.
 
 ---
 
