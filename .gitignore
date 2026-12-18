@@ -1,3 +1,6 @@
 /.agents
 /.claude
 /skills-lock.json
+
+.eventmodelers/
+.claude/settings.local.json
