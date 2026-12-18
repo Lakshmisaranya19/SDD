@@ -1,999 +1,473 @@
-# Library Management System — Requirements Review & Event Modelling Preparation
+# Digital Library Management System
+## Requirements Review & Event Modelling Preparation
 
-## 1. Purpose of This Document
+## 1. Purpose
 
-This document reviews the Library Management System requirements from the perspectives of the Reader, Staff, and Boss.
+The Digital Library Management System allows users to search for digital books and access them through an e-lending process.
 
-The purpose is to:
+The system supports:
+- Guest users searching and exploring the digital book catalogue.
+- Members accessing available digital books through e-lending.
+- Members viewing their currently e-lent books and expiry dates.
+- Members initiating renewal when eligible.
+- Members manually ending e-lending before the expiry date.
+- Automatic expiry and revocation of access when the expiry date is reached.
+- Librarians managing the digital book catalogue and determining the e-lending duration.
 
-- Understand what each persona wants to accomplish.
-- Identify the features required for the system.
-- Document the confirmed business rules.
-- Understand how the main activities flow between personas and the system.
-- Separate MVP features from additional/future features.
-- Identify unresolved business decisions (hotspots).
-- Establish boundaries for the next step: Event Modelling.
-
-**Important:** This document describes the expected business behaviour. It does not prescribe the technical architecture, database design, or implementation.
-
----
+The purpose of this document is to identify the system requirements, business rules, important workflows, and areas that need clarification before Event Modelling.
 
 ## 2. Personas
 
-### 2.1 Reader
+The system has two main personas.
 
-The Reader is the person who uses the library to find and borrow books.
+### 2.1 Library User
 
-**What the Reader wants:**
-- Find a book.
-- Borrow an available book.
-- Know which books they have borrowed.
-- Know when each book must be returned.
-- Return books on time.
-- Renew a book when permitted.
-- Check and pay outstanding fines.
+A Library User can interact with the system in two ways.
 
-**Main system interactions:**
-- Sign up and log in.
-- Search for books by title, author, or category.
-- Check book availability.
-- View borrowed books.
-- View return dates and copy barcodes.
-- Request renewal.
-- View fines and payment status.
-- Edit profile details.
+**Guest**
+- A user who has not registered or logged in.
+- Can explore and search the digital book catalogue.
+- Can view book details and availability.
+- Must register and log in to use e-lending functionality.
 
-### 2.2 Staff
+**Member**
+- A registered user who has logged in.
+- Can search for digital books.
+- Can e-lend available books, subject to eligibility.
+- Can view currently e-lent books.
+- Can view e-lending expiry dates.
+- Can initiate renewal when the renewal option is available.
+- Can manually end e-lending before its expiry date.
+- Can manage their profile.
 
-Staff handle both the Librarian and Book Arranger responsibilities. These are responsibilities, not necessarily separate system roles.
+### 2.2 Librarian
 
-**Librarian responsibilities:**
-- Help readers.
-- Issue books.
-- Accept returned books.
-- Register readers.
-- Collect fines.
-- Review renewal requests.
+The Librarian manages the digital library's operations.
 
-**Book Arranger responsibilities:**
-- Add new books and copies.
-- Update book information.
-- Maintain book categories.
-- Manage copy status.
-- Remove unusable books from the active catalogue.
-- Generate barcode stickers.
-
-### 2.3 Boss / Admin
-
-The Boss is responsible for managing library rules and overseeing library operations.
-
-**What the Boss wants:**
-- Define borrowing rules.
-- Configure late fees.
-- Manage Staff accounts.
-- Block readers when necessary.
-- View library reports.
-- Perform Staff operations when required.
-
-**Important:** The Boss has full access to Staff operations, but the consequences and rules surrounding reader blocking still need clarification.
-
----
+Responsibilities include:
+- Managing the digital book catalogue.
+- Adding new digital books.
+- Updating book information.
+- Removing books from the catalogue when required.
+- Determining the e-lending duration.
+- Handling member-related issues within authorised responsibilities.
 
 ## 3. Features by Persona
 
-### 3.1 Reader Features
+### 3.1 Guest Features
 
-| Feature | Description | Scope |
-|---|---|---|
-| Sign Up | Create a reader account | MVP |
-| Log In | Access an existing account | MVP |
-| Search Books | Search by title, author, or category | MVP |
-| Check Availability | See whether a book is available or borrowed | MVP |
-| View Borrowed Books | View currently borrowed books | MVP |
-| Check Return Dates | View the due date of each borrowed copy | MVP |
-| View Barcode | Identify the exact borrowed copy using its barcode | MVP |
-| Renew a Book | Submit a renewal request for Staff approval | MVP |
-| See Fines | View outstanding fines | MVP |
-| Pay Fines | Pay outstanding fines | MVP |
-| Edit Profile | Update phone number, email, or password | MVP |
-| Save a Book | Bookmark a book for personal reference | Future |
-| Reserve a Book | Ask the library to keep a book aside | Future |
+| Feature | Description |
+|---|---|
+| Search Books | Search for books using title, author, or category. |
+| View Book Details | View information about a selected book. |
+| Check Availability | See whether a digital book is available for e-lending. |
+| Register | Create a Member account. |
 
-### 3.2 Staff Features
+### 3.2 Member Features
 
-| Feature | Description | Scope |
-|---|---|---|
-| Register Readers | Help new readers create accounts | MVP |
-| Issue Books | Scan a copy's barcode and assign it to a reader | MVP |
-| Return Books | Scan the exact returned copy's barcode | MVP |
-| Review Renewal Requests | Approve or reject reader renewal requests | MVP |
-| Renew at the Desk | Handle renewal requests in person | MVP |
-| Collect Fines | Collect outstanding fine payments | MVP |
-| Add Book Titles | Add new titles to the catalogue | MVP |
-| Add Copies | Create individual physical copies with unique barcodes | MVP |
-| Update Book Details | Correct title, author, category, and other details | MVP |
-| Update Copy Status | Mark a copy as Lost, Damaged, or Available, as applicable | MVP |
-| Remove Unusable Books | Remove a title from the active catalogue when no usable copies remain | MVP |
-| Group Books by Topic | Organise books into categories | MVP |
-| Print Barcode Stickers | Generate barcode stickers for new copies | MVP |
-| Handle Reservations | Manage readers' reserved books | Future |
+| Feature | Description |
+|---|---|
+| Login | Log in to an existing account. |
+| Search Books | Search the digital book catalogue. |
+| View Availability | Check whether a book is available. |
+| E-lend a Book | Access an available digital book if eligible. |
+| View E-lent Books | View currently e-lent books. |
+| View Expiry Date | Check when the e-lending period expires. |
+| Renew E-lending | Initiate renewal when the renewal option is available. |
+| End E-lending | Manually end e-lending before the expiry date. |
+| Manage Profile | View and update profile information. |
 
-### 3.3 Boss / Admin Features
+### 3.3 Librarian Features
 
-| Feature | Description | Scope |
-|---|---|---|
-| Set Borrowing Limit | Configure the maximum number of active loans per reader | MVP |
-| Set Borrowing Duration | Configure the allowed borrowing duration | MVP |
-| Set Late Fee Amount | Configure the late fee per day | MVP |
-| Manage Staff Accounts | Create and manage Staff accounts | MVP |
-| Block Readers | Block a reader's account | MVP, consequences need clarification |
-| View Reports | View library activity and financial reports | MVP, report definitions need clarification |
-| Full Staff Access | Perform Staff operations | MVP |
-
----
+| Feature | Description |
+|---|---|
+| Manage Catalogue | Add, update, and remove digital books. |
+| Determine E-lending Duration | Decide the duration for which a digital book can be e-lent. |
+| Manage Members | Handle member-related issues within authorised responsibilities. |
 
 ## 4. Confirmed Business Rules
 
-This section records the decisions agreed during requirements clarification.
-
-### 4.1 Book Titles and Physical Copies
-
-A book title and its physical copies must be treated as different things.
-
-For example:
-
-- Book title: *Clean Code*
-- Physical copies: Copy 001, Copy 002, Copy 003
-
-Each physical copy has its own unique barcode.
-
-The system must identify the exact physical copy during borrowing and returning.
-
-**Reader's borrowed-book list should display:**
-
-| Book Title | Return Date | Barcode |
-|---|---|---|
-| Clean Code | 10 Dec | BC001 |
-| Atomic Habits | 15 Dec | BC002 |
-
-The barcode helps Staff identify the exact physical copy associated with a loan.
-
-### 4.2 Copy Status
-
-The following statuses have been identified:
-
-- Available
-- Borrowed
-- Lost
-- Damaged
-
-These are the currently identified status labels. The complete set of permitted statuses and every possible transition have not yet been formally defined.
-
-### 4.3 Removing a Book Title
-
-A title should be removed from the active catalogue when it has no usable physical copies remaining.
-
-Example:
-
-A title has two copies:
-
-- Copy 001 — Lost
-- Copy 002 — Damaged
-
-If no usable copies remain, the title is removed from the active catalogue.
-
-After removal:
-
-- Readers cannot find it through the active book search.
-- Readers cannot borrow it.
-- Historical loan records remain preserved.
-- Historical copy statuses and barcode records remain preserved.
-
-This is an active-catalogue removal, not permanent deletion of historical records.
-
-### 4.4 Reactivating a Removed Title
-
-A removed title can be reactivated if a lost copy is found or a damaged copy is repaired.
-
-The Staff member or Admin can:
-
-1. Locate the existing title.
-2. Identify the existing physical copy.
-3. Change that copy's status to Available.
-4. Reactivate the existing title in the active catalogue.
-
-The system must preserve:
-
-- Original barcode.
-- Previous copy status history.
-- Previous borrowing history.
-- Related incident history.
-
-**Do not create a duplicate title or a new copy just because an existing title is being reactivated.**
-
-### 4.5 Borrowing Limit
-
-A reader can have a maximum of **3 active loans**.
-
-The borrowing limit is global. Only Admin can modify it. Different limits cannot be configured for individual readers.
-
-Before issuing a book, the system checks:
-1. How many active books the Reader currently has.
-2. Whether the Reader has any outstanding unpaid fines.
-
-**Example:**
-
-| Reader | Active Books | Outstanding Fine | Can Borrow Another Book? | Reason |
-|---|---:|---:|---|---|
-| Reader A | 1 | ₹0 | Yes | Has fewer than 3 active loans and no unpaid fine |
-| Reader B | 2 | ₹0 | Yes | Has fewer than 3 active loans and no unpaid fine |
-| Reader C | 3 | ₹0 | No | Has already reached the maximum limit of 3 active loans |
-| Reader D | 1 | ₹5 | No | Has an outstanding unpaid fine |
-| Reader E | 3 | ₹10 | No | Has reached the borrowing limit and has an outstanding unpaid fine |
-
-**Important rules:**
-- A Reader can borrow only if they have fewer than 3 active loans.
-- A Reader must have zero outstanding unpaid fines.
-- If either condition fails, the system automatically rejects the checkout.
-- Staff cannot override these restrictions.
-- Only Admin can change the global borrowing limit.
-
-The system must perform these checks before creating a new loan.
-
-### 4.6 Outstanding Fine Restriction
-
-Any outstanding unpaid fine blocks additional borrowing, regardless of the amount.
-
-Example:
-
-Reader D has an outstanding fine of ₹5.
-
-Even though the amount is small, Reader D cannot borrow another book until the entire outstanding fine balance is paid.
-
-The system must automatically reject the checkout when this condition is not satisfied.
-
-Staff cannot override this restriction.
-
-### 4.7 Borrowing Eligibility Check
-
-When Staff scans a copy's barcode to issue it, the system checks:
-
-1. Does the reader have fewer than 3 active loans?
-2. Does the reader have zero outstanding unpaid fines?
-3. Is the scanned physical copy available and borrowable?
-
-If all checks pass, the system can create the loan.
-
-If any check fails, the checkout is rejected.
-
-### 4.8 Exact Copy Identification
-
-**Book Issue:**
-
-- Staff scans the physical copy's barcode.
-- The system identifies the exact copy.
-- The system associates that copy with the reader through a loan.
-
-**Book Return:**
-
-- Staff scans the returned physical copy's barcode.
-- The system identifies the exact copy.
-- The system processes the return for that copy.
-
-When a Reader returns a book, Staff must identify **which specific physical copy is being returned**, not just the book's title.
-
-### Example
-
-Imagine the library has three physical copies of the same title:
-
-| Title | Barcode | Status |
-|---|---|---|
-| Harry Potter | HP001 | Borrowed |
-| Harry Potter | HP002 | Borrowed |
-| Harry Potter | HP003 | Available |
-
-Reader A borrowed the physical copy with barcode `HP001`.
-
-When Reader A returns the book, Staff must scan barcode `HP001`.
-
-### What happens in the system?
-
-1. The system identifies the exact physical copy using its barcode.
-2. It finds the active loan linked to barcode `HP001`.
-3. It marks that loan as returned.
-4. It updates the status of copy `HP001` to **Available**.
-
-### Why is the barcode necessary?
-
-All three physical copies have the same title. If Staff simply selects "Harry Potter", the system won't know which physical copy was returned.
-
-**In simple terms:**
-
-- **Title** identifies the book.
-- **Barcode** identifies the individual physical copy.
-
-### 4.9 Renewal Rules
-
-Staff make the final decision to approve or reject a renewal request.
-
-**Example:**
-
-The following rules are confirmed:
-
-1. A Reader can submit an in-app renewal request only before the final three-day window.
-2. For a book due on December 10, December 7 is not allowed for an in-app renewal request.
-3. The in-app renewal option is disabled on December 7, 8, 9, and 10.
-4. During this period, the Reader must visit the library in person.
-5. A submitted renewal request remains Pending until Staff makes a decision.
-6. The original due date remains unchanged while the request is Pending.
-7. If the request is approved, the due date is extended.
-8. If the request is rejected, the original due date remains applicable.
-9. If the book passes its due date without an approved renewal, standard late fines apply immediately.
-
-**Example:**
-
-Suppose the original due date is December 10.
-
-| Date | In-app Renewal | Reader Notification |
-|---|---|---|
-| December 6 | Allowed, subject to other rules | No final-window notification |
-| December 7 | Disabled | Visit the library |
-| December 8 | Disabled | Visit the library |
-| December 9 | Disabled | Visit the library |
-| December 10 | Disabled | Visit the library |
-
-The final-window notification dates are recorded as December 7–10 inclusive, following the agreed rule.
-
-### 4.10 Pending Renewal Notifications
-
-There are two separate notification conditions:
-
-**Condition 1 — Final renewal window**
-
-During the final renewal window, December 7–10 in the example above, the Reader receives a notification asking them to visit the library.
-
-**Condition 2 — Pending request reminder**
-
-The system calculates the time from the exact date and time when the Reader submitted the renewal request.
-
-If the request remains Pending for 3 days, the system notifies the Reader to visit the library.
-
-These are two different triggers and should be modelled separately.
-
-### 4.11 Fine Rules
-
-The following rules are confirmed:
-
-- A late fine starts after the due date.
-- Admin configures the late fee amount per day.
-- A replacement charge applies if a Reader loses or damages a borrowed book.
-- Outstanding unpaid fines block further borrowing until fully paid.
-
-The detailed calculation and payment rules are listed under Hotspots because they have not yet been finalised.
-
-### 4.12 Reader Registration
-
-Staff can help a new Reader register.
-
-A physical library card is optional because a Reader may lose the card.
-
-The system must still be able to identify the Reader when Staff performs operations such as issuing a book.
-
----
+### 4.1 Digital Book Catalogue and Availability
+
+- Members and guests can search for digital books.
+- Books can be searched by title, author, and category.
+- Users can view book details.
+- Users can check whether a book is available for e-lending.
+- Only available books can proceed through the e-lending process.
+- The system follows a **one copy – one user** model.
+- A digital copy can be actively e-lent to only one Member at a time.
+
+### 4.2 Maximum Active E-lending Limit
+
+- A Member can have a maximum of 3 active e-lent books.
+- The limit applies globally to each Member.
+- A Member who has already reached the limit cannot e-lend another book.
+- The Member must end an existing e-lending period or wait for an existing one to expire before accessing another book, if the limit has been reached.
+- The Librarian has the authority to configure the maximum active e-lending limit.
+
+### 4.3 E-lending Eligibility
+
+Before granting e-lending, the system checks:
+
+1. Whether the Member has reached the maximum active e-lending limit.
+2. Whether the selected digital book is available.
+
+If both conditions are satisfied:
+- The system grants e-lending.
+- An e-lending record is created.
+- An e-lending expiry date is assigned.
+- The Member can access the digital book.
+
+If either condition fails, e-lending is not granted.
+
+### 4.4 E-lending a Digital Book
+
+- A Member selects an available digital book.
+- The system checks e-lending eligibility.
+- If the Member is eligible, e-lending is granted.
+- The system creates an e-lending record.
+- The system assigns an expiry date based on the configured e-lending duration.
+- The Member can access the digital book until the expiry date.
+
+### 4.5 Viewing Currently E-lent Books
+
+- Members can view all their currently e-lent books.
+- Members can view the expiry date of each e-lent book.
+- Members can identify which books are eligible for renewal.
+
+### 4.6 E-lending Renewal Rules
+
+- A Member can renew an e-lent book only by explicitly selecting the Renew option.
+- The renewal option becomes available exactly 2 days before the e-lending expiry date.
+- The system allows a maximum of **2 renewals per e-lending record**.
+- The renewal count is maintained separately for each e-lending record (Loan).
+- If the Member has not used both renewals, the Member can request a renewal.
+- If the Member has already used 2 renewals, further renewal is not allowed for that e-lending record.
+- Each successful renewal extends the e-lending period by 7 days from the date the Member initiates the renewal.
+- After successful renewal, the system updates the e-lending record and notifies the Member.
+- Renewal is never automatic; the Member must initiate it.
+- When an e-lending ends or expires, its renewal count is no longer used for future e-lending.
+- If the same Member e-lends the same title again later, a new e-lending record is created and its renewal count starts at **0 of 2**.
+
+### 4.7 Manual Early Termination
+
+- A Member can manually end e-lending before the expiry date.
+- The Member must explicitly choose the End E-lending option.
+- The system asks the Member for confirmation before ending e-lending.
+- Once the Member confirms, e-lending ends immediately.
+- The system revokes the Member's access to the digital book.
+- The e-lending record is updated to reflect that e-lending has ended.
+- The digital copy becomes available for another Member, subject to the one copy – one user rule.
+- If the Member wants to access the same book again, it is treated as a new e-lending.
+- The Member must satisfy the e-lending eligibility conditions again.
+
+### 4.8 Automatic E-lending Expiry and Access Revocation
+
+- Every e-lending record has an expiry date.
+- If the Member does not renew the book, e-lending expires when the expiry date is reached.
+- The system automatically ends the Member's access to the digital book.
+- The system updates the e-lending record to reflect its expired status.
+- The digital copy becomes available for another Member, subject to the one copy – one user rule.
+
+**Terminology:**
+- **Automatic Access Expiry:** The permitted e-lending period reaches its end date.
+- **Automatic Access Revocation:** The system removes the Member's permission to access the digital book.
+
+For this system, when e-lending expires, the system revokes access.
+
+### 4.9 Digital Reading Rules
+
+- The system supports online reading.
+- Offline reading is not supported.
+- Access is controlled by the system.
 
 ## 5. Important Business Flows
 
-These are the main business processes identified from the requirements.
-
-### 5.1 Book Borrowing Flow
+### 5.1 Member Registration and Login Flow
 
 ```mermaid
 flowchart TD
-    A[Reader visits library] --> B[Reader selects a book]
-    B --> C[Staff identifies Reader]
-    C --> D[Staff scans copy barcode]
-    D --> E[System checks Reader eligibility]
-    E --> F{Eligibility passed?}
-    F -- No --> G[Checkout rejected]
-    F -- Yes --> H{Copy available?}
-    H -- No --> I[Checkout rejected]
-    H -- Yes --> J[Create loan]
-    J --> K[Associate copy with Reader]
-    K --> L[Calculate due date]
-    L --> M[Copy becomes Borrowed]
-    M --> N[Reader can view borrowed book]
+    A[User opens the application] --> B{Existing member?}
+    B -->|No| C[Register account]
+    C --> D[Account created]
+    B -->|Yes| E[Enter login credentials]
+    D --> E
+    E --> F{Credentials valid?}
+    F -->|Yes| G[Member logged in]
+    F -->|No| H[Display login error]
+    H --> E
+    G --> I[Access member features]
 ```
 
-**Key validations:**
-- Active loan count must be below the configured limit.
-- Outstanding unpaid fine balance must be zero.
-- Scanned copy must be available and borrowable.
-
-### 5.2 Book Return Flow
+### 5.2 Book Search and E-lending Flow
 
 ```mermaid
 flowchart TD
-    A[Reader returns book] --> B[Staff scans barcode]
-    B --> C[System identifies physical copy]
-    C --> D[System finds active loan]
-    D --> E[Process return]
-    E --> F[Check due date]
-    F --> G{Returned after due date?}
-    G -- Yes --> H[Calculate applicable late fine]
-    G -- No --> I[No late fine]
-    H --> J[Update copy status]
-    I --> J
-    J --> K[Close loan]
-    K --> L[Update Reader loan list]
+    A[Member logs in] --> B[Search for a digital book]
+    B --> C[View book details]
+    C --> D{Book available?}
+    D -->|No| E[Display unavailable status]
+    D -->|Yes| F[Check e-lending eligibility]
+    F --> G{Maximum active limit reached?}
+    G -->|Yes| H[Display limit reached message]
+    G -->|No| I[Grant e-lending]
+    I --> J[Create e-lending record]
+    J --> K[Assign expiry date]
+    K --> L[Member accesses digital book]
 ```
 
-**Note:** The exact fine calculation and the handling of Lost or Damaged copies are not fully decided. This diagram shows the normal return path.
-
-### 5.3 Renewal Flow
+### 5.3 E-lending Renewal Flow
 
 ```mermaid
 flowchart TD
-    A[Reader views borrowed books] --> B[Reader selects a book]
-    B --> C{In-app request allowed?}
-    C -- No --> D[Notify Reader to visit library]
-    C -- Yes --> E[Submit renewal request]
-    E --> F[Request status becomes Pending]
-    F --> G[Original due date remains unchanged]
-    G --> H[Notify Staff]
-    H --> I[Staff reviews request]
-    I --> J{Staff decision}
-    J -- Approve --> K[Extend due date]
-    J -- Reject --> L[Keep original due date]
-    K --> M[Notify Reader]
-    L --> M
-
-    F --> N{Pending for 3 days from exact submission time without a decision?}
-    N -- Yes --> O[Notify Reader to visit library]
-    N -- No --> I
+    A[Member views currently e-lent books] --> B[Selects a book]
+    B --> C{Exactly 2 days before expiry?}
+    C -->|No| D[Renewal option unavailable]
+    C -->|Yes| E[Member chooses Renew]
+    E --> F{Renewal limit reached?}
+    F -->|Yes| G[Renewal not allowed]
+    F -->|No| H[Approve renewal]
+    H --> I[Calculate new expiry date]
+    I --> J[Set expiry to 7 days from renewal date]
+    J --> K[Update e-lending record]
+    K --> L[Notify member]
 ```
 
-**Additional notification triggers:**
-
-- During the final renewal window, notify the Reader to visit the library instead of allowing an in-app renewal request.
-- If a renewal request remains Pending (neither approved nor rejected) for 3 days from its exact submission date and time, notify the Reader to visit the library.
-
-**Important:** The 3-day notification does not automatically approve or reject the renewal request. The request remains Pending until Staff makes a decision.
-
-The outcome of a Pending request when its original due date arrives is still unresolved.
-
-### 5.4 Fine Payment Flow
+### 5.4 Manual Early Termination Flow
 
 ```mermaid
 flowchart TD
-    A[Reader has an outstanding fine] --> B[Reader views fine details]
-    B --> C[Reader makes payment]
-    C --> D[Payment is processed]
-    D --> E{Payment successful?}
-    E -- Yes --> F[Update outstanding balance]
-    E -- No --> G[Keep outstanding balance]
-    F --> H{Outstanding balance zero?}
-    H -- Yes --> I[Borrowing restriction removed]
-    H -- No --> J[Borrowing remains blocked]
-    G --> J
+    A[Member views currently e-lent books] --> B[Selects a book]
+    B --> C[Chooses End E-lending]
+    C --> D[System asks for confirmation]
+    D --> E{Member confirms?}
+    E -->|No| F[Keep e-lending active]
+    E -->|Yes| G[End e-lending]
+    G --> H[Revoke Member access]
+    H --> I[Update e-lending record]
+    I --> J[Make digital copy available]
 ```
 
-**Note:** This is a conceptual flow. Payment methods, confirmation, partial payments, and failure handling still need to be defined.
-
-### 5.5 Book Catalogue and Copy Lifecycle
+### 5.5 Automatic E-lending Expiry Flow
 
 ```mermaid
 flowchart TD
-    A[Staff adds a book title] --> B[Add physical copies]
-    B --> C[Assign unique barcode to each copy]
-    C --> D[Title appears in active catalogue]
-    D --> E[Copies are managed individually]
-    E --> F{Any usable copies remaining?}
-    F -- Yes --> G[Keep title active]
-    F -- No --> H[Remove title from active catalogue]
-    H --> I[Preserve historical records]
-    I --> J{Lost copy found or damaged copy repaired?}
-    J -- Yes --> K[Locate existing title and copy]
-    K --> L[Change existing copy status to Available]
-    L --> M[Reactivate existing title]
-    J -- No --> N[Keep title inactive]
+    A[E-lending is active] --> B[Expiry date is reached]
+    B --> C[System ends e-lending]
+    C --> D[Revoke Member access]
+    D --> E[Update e-lending status to Expired]
+    E --> F[Make digital copy available]
 ```
 
----
+### 5.6 Digital Book Catalogue Management Flow
+
+```mermaid
+flowchart TD
+    A[Librarian opens catalogue management] --> B{Select operation}
+    B -->|Add| C[Enter digital book details]
+    C --> D[Add book to catalogue]
+    B -->|Update| E[Select existing book]
+    E --> F[Update book details]
+    B -->|Remove| G[Select book]
+    G --> H[Remove book from catalogue]
+```
 
 ## 6. Persona-Based Application Flows
 
-The following flows describe what each persona does when using the application.
+### 6.1 Guest Flow
 
-They are user-journey flows, not event models.
+1. Guest opens the application.
+2. Guest searches for digital books.
+3. Guest views book details.
+4. Guest checks book availability.
+5. Guest registers to become a Member.
+6. After registration, the user can log in and access Member features.
 
-### 6.1 Reader Flow
+### 6.2 Member Flow
 
-```mermaid
-flowchart TD
-    A([Start]) --> B[Sign up or Log in]
-    B --> C[Reader Dashboard]
-    C --> D[Search Books]
-    D --> E[View Book Details]
-    E --> F[Check Availability]
-    F --> G{Book available?}
-    G -- No --> H[View unavailable status]
-    G -- Yes --> I[Visit Library]
-    I --> J[Staff scans physical copy barcode]
-    J --> K[System checks borrowing eligibility]
-    K --> L{Eligible?}
-    L -- No --> M[Checkout rejected]
-    L -- Yes --> N[Book issued]
-    N --> O[View Borrowed Books]
-    O --> P[View Title, Barcode and Due Date]
-    P --> Q{Need renewal?}
-    Q -- No --> R[Return book]
-    Q -- Yes --> S{In-app renewal allowed?}
-    S -- Yes --> T[Submit Renewal Request]
-    T --> U[Wait for Staff decision]
-    U --> V{Approved?}
-    V -- Yes --> W[View updated due date]
-    V -- No --> X[Original due date remains]
-    S -- No --> Y[Visit library in person]
-    W --> R
-    X --> R
-    Y --> R
-    R --> Z[Staff scans returned copy barcode]
-    Z --> AA[Return processed]
-    AA --> AB[Check outstanding fines]
-    AB --> AC[Pay outstanding fines if applicable]
-    AC --> AD([End])
-```
+1. Member logs in.
+2. Member searches for a digital book.
+3. Member checks availability.
+4. Member selects a book for e-lending.
+5. System checks e-lending eligibility.
+6. If eligible, e-lending is granted.
+7. Member accesses the digital book online.
+8. Member views currently e-lent books and expiry dates.
+9. Exactly 2 days before expiry, the renewal option becomes available.
+10. Member chooses Renew if they want to extend the e-lending period.
+11. System checks the renewal limit.
+12. If eligible, the system extends e-lending by 7 days from the renewal date.
+13. Member can manually end e-lending before expiry by confirming the action.
+14. If the Member does not renew or end e-lending early, access expires and is revoked automatically.
 
-**Reader's main responsibility:** Find books, borrow them through the library, track due dates, submit renewal requests when allowed, and return books.
+### 6.3 Librarian Flow
 
-### 6.2 Staff Flow
+1. Librarian logs in.
+2. Librarian manages the digital book catalogue.
+3. Librarian determines the e-lending duration.
+4. The system uses the configured duration when assigning an expiry date to a new e-lending record.
 
-Staff perform both Librarian and Book Arranger responsibilities.
+## 7. How the Two Personas Interact
 
-```mermaid
-flowchart TD
-    A([Start]) --> B[Staff Login]
-    B --> C[Staff Dashboard]
-    C --> D{Select activity}
+| Library User | Librarian |
+|---|---|
+| Searches for digital books | Manages the digital book catalogue |
+| Checks book availability | Updates catalogue information |
+| Requests e-lending | System grants e-lending based on eligibility |
+| Views currently e-lent books | Determines e-lending duration |
+| Initiates renewal | Determines the e-lending duration used by the system |
+| Ends e-lending early | No Librarian approval is required for early termination |
 
-    D --> E[Reader Registration]
-    E --> F[Create Reader Account]
-
-    D --> G[Book Issue]
-    G --> H[Identify Reader]
-    H --> I[Scan Copy Barcode]
-    I --> J[System Checks Eligibility]
-    J --> K{Eligible and copy available?}
-    K -- No --> L[Reject Checkout]
-    K -- Yes --> M[Create Loan]
-
-    D --> N[Book Return]
-    N --> O[Scan Returned Copy Barcode]
-    O --> P[Identify Active Loan]
-    P --> Q[Process Return]
-    Q --> R[Update Loan and Copy Status]
-
-    D --> S[Renewal Management]
-    S --> T[View Pending Requests]
-    T --> U[Review Request]
-    U --> V{Approve?}
-    V -- Yes --> W[Extend Due Date]
-    V -- No --> X[Reject Request]
-
-    D --> Y[Fine Collection]
-    Y --> Z[View Outstanding Fine]
-    Z --> AA[Collect Payment]
-    AA --> AB[Update Payment Status]
-
-    D --> AC[Catalogue Management]
-    AC --> AD[Add or Update Title]
-    AC --> AE[Add Physical Copies]
-    AE --> AF[Generate Barcode]
-    AC --> AG[Update Copy Status]
-    AG --> AH[Check Usable Copies]
-    AH --> AI{Any usable copies?}
-    AI -- Yes --> AJ[Keep Title Active]
-    AI -- No --> AK[Remove Title from Active Catalogue]
-
-    F --> C
-    L --> C
-    M --> C
-    R --> C
-    W --> C
-    X --> C
-    AB --> C
-    AJ --> C
-    AK --> C
-```
-
-**Staff's main responsibility:** Handle daily library operations, maintain reader and loan records, manage the catalogue, and review renewal requests.
-
-### 6.3 Boss / Admin Flow
-
-```mermaid
-flowchart TD
-    A([Start]) --> B[Admin Login]
-    B --> C[Admin Dashboard]
-    C --> D{Select activity}
-
-    D --> E[Configure Library Rules]
-    E --> F[Set Maximum Borrowing Limit]
-    E --> G[Set Borrowing Duration]
-    E --> H[Set Late Fee Amount]
-    F --> I[Save Rules]
-    G --> I
-    H --> I
-    I --> J[Notify Readers about rule changes]
-
-    D --> K[Manage Staff Accounts]
-    K --> L[Create or Manage Staff Account]
-
-    D --> M[Manage Reader Restrictions]
-    M --> N[Block Reader Account]
-    N --> O[Blocking consequences need clarification]
-
-    D --> P[View Reports]
-    P --> Q[Popular Books]
-    P --> R[Books Borrowed Today]
-    P --> S[Total Fines Collected]
-
-    D --> T[Perform Staff Operations]
-    T --> U[Issue, Return, Renew, Fine or Catalogue Operations]
-
-    J --> C
-    L --> C
-    O --> C
-    Q --> C
-    R --> C
-    S --> C
-    U --> C
-```
-
-**Admin's main responsibility:** Define library-wide rules, manage Staff accounts, oversee restrictions and reports, and perform Staff operations when needed.
-
----
-
-## 7. How the Three Personas Interact
-
-The personas are not isolated. Their actions are connected through the same library operations.
-
-```mermaid
-flowchart TD
-    A[Admin / Boss] --> B[Defines Library Rules]
-    A --> C[Manages Staff Accounts]
-    A --> D[Views Reports]
-
-    E[Reader] --> F[Searches Books]
-    E --> G[Views Borrowed Books]
-    E --> H[Submits Renewal Request]
-    E --> I[Returns Book]
-
-    F --> J[Library System]
-    G --> J
-    H --> J
-    I --> J
-
-    K[Staff] --> L[Issues Books]
-    K --> M[Returns Books]
-    K --> N[Reviews Renewal Requests]
-    K --> O[Manages Catalogue]
-    K --> P[Collects Fines]
-
-    L --> J
-    M --> J
-    N --> J
-    O --> J
-    P --> J
-
-    B --> J
-    J --> Q[Checks Borrowing Rules]
-    J --> R[Maintains Loan and Copy Information]
-    J --> S[Sends Notifications]
-    J --> T[Provides Reports]
-
-    Q --> L
-    R --> G
-    S --> E
-    T --> D
-```
-
-### Interaction Summary
-
-| Persona | Main Interaction | System Responsibility |
-|---|---|---|
-| Reader | Searches and borrows books | Shows catalogue and borrowing information |
-| Reader | Submits renewal request | Records request and notifies Staff |
-| Staff | Issues a book | Validates eligibility and creates a loan |
-| Staff | Returns a book | Identifies exact copy and processes return |
-| Staff | Reviews renewal | Records approval or rejection |
-| Staff | Manages catalogue | Maintains titles, copies, barcodes, and statuses |
-| Admin | Changes library rules | Applies configured rules |
-| Admin | Manages Staff | Maintains Staff accounts |
-| Admin | Views reports | Presents library activity and financial information |
-
----
+The system connects the two personas by processing Member requests and allowing the Librarian to perform the required management activities.
 
 ## 8. Additional Features — Future Scope
 
-These features were identified but are not planned for the current MVP.
+### 8.1 Save a Book
 
-### 8.1 Save a Book — Bookmark
+- Members can save a digital book for future reference.
+- Saved books are maintained as a personal list.
+- Saving a book does not grant e-lending access.
 
-Saving a book and reserving a book are two different concepts.
+### 8.2 Reservation
 
-**Save:**
-- The Reader bookmarks a book.
-- It is for personal reference.
-- It does not hold the physical copy.
-- It does not prevent another Reader from borrowing it.
+- Members can reserve a digital book that is currently unavailable.
+- The reservation allows the Member to request access when the book becomes available.
 
-### 8.2 Reserve a Book
+**Decision still required:** Reservation priority, notification behaviour, and how a reservation becomes an e-lending opportunity.
 
-**Reserve:**
-- The Reader intends to visit the library later.
-- The Reader requests that the library keep a book aside.
-- Staff handles the reservation when the Reader arrives.
-
-Both Save and Reserve are additional features and are excluded from the current MVP.
-
-| Feature | Meaning | MVP |
-|---|---|---|
-| Save | Bookmark for personal reference | No |
-| Reserve | Ask the library to keep a book aside | No |
-
----
+Reservation is not currently part of the e-lending renewal process.
 
 ## 9. Hotspots — Decisions Still Required
 
-A hotspot is a business rule or behaviour that has not yet been fully decided.
+These are areas where business rules are not yet clear and need discussion before finalising the Event Model.
 
-These items should not be silently assumed during Event Modelling.
+### 9.1 E-lending Renewal
 
-### 9.1 Renewal Handling
+- What is the maximum number of times a Member can renew the same digital book?
+- What happens when the Member reaches the maximum renewal count?
 
-| Hotspot | What Needs Clarification |
+### 9.2 Digital Book Availability
+
+- The current model follows one copy – one user.
+- What happens if a digital book is removed from the catalogue while a Member has an active e-lending record?
+- What happens if the digital book becomes unavailable due to a catalogue or licensing change?
+
+### 9.3 E-lending Duration and Configuration
+
+- The Librarian determines the e-lending duration.
+- Who is authorised to configure the maximum active e-lending limit?
+- Can the Librarian change the e-lending duration at any time?
+- If the duration changes, does it affect existing active e-lending records or only new ones?
+
+### 9.4 Member Account Management
+
+- Can a Member be blocked or suspended?
+- Who can block or unblock a Member?
+- What happens to active e-lending records when a Member is blocked?
+- How are duplicate Member accounts handled?
+
+### 9.5 Reports and Notifications
+
+- What reports should be available to the Librarian?
+- Should Members receive notifications before an e-lending period expires?
+- Should Members receive notifications when renewal is successful?
+- Should Members receive notifications when access expires?
+
+## 10. Low-Complexity Scenarios — Manual Early Termination
+
+The following scenarios should be considered when modelling manual early termination.
+
+| Scenario | Expected Behaviour |
 |---|---|
-| Pending request reaches due date | Does it remain Pending, expire, or get rejected? |
-| Pending request reminder | How frequently should reminders be sent after the 3-day threshold? |
-| Final-window notifications | Should a notification be sent every day during December 7–10, or is another frequency intended? |
-| Multiple notifications | How should duplicate notifications from the two separate triggers be handled? |
+| Member ends e-lending early | Access is revoked immediately and the digital copy becomes available again. |
+| Member accidentally selects End E-lending | The system asks for confirmation before ending e-lending. If the Member cancels, e-lending remains active. |
+| Member wants to access the same book again | A new e-lending is created if the digital copy is available and the Member is eligible. |
+| Member ends e-lending after renewal | The current e-lending ends. Previous renewal history is retained. |
+| Member ends one book while at the maximum active limit | The active e-lending count decreases by one, allowing the Member to e-lend another available book, subject to eligibility. |
 
-### 9.2 Fine Calculation and Payment
+These scenarios do not require separate complex workflows. They can be handled within the Manual Early Termination Flow and the existing E-lending Eligibility rules.
 
-| Hotspot | What Needs Clarification |
+## 11. Recommended Event Modelling Boundaries
+
+The following areas can be considered as potential modelling boundaries.
+
+| Area | Main Responsibility |
 |---|---|
-| Fine calculation timing | Is the fine calculated daily, at return, or through another process? |
-| Fine rate changes | If Admin changes the daily fine amount, does it affect existing loans or only future loans? |
-| Payment methods | Which payment methods are supported? |
-| Payment confirmation | What confirms that a fine has been paid? |
-| Partial payments | Are partial payments allowed, or must the full balance be paid at once? |
-| Lost book after due date | How should late fines and replacement charges interact? |
-| Damaged book after due date | How should late fines and replacement charges interact? |
+| Member Management | Registration, login, and Member profile management |
+| Digital Book Catalogue | Adding, updating, searching, and removing digital books |
+| E-lending Management | Eligibility checks, granting e-lending, and managing active e-lending records |
+| E-lending Renewal Management | Member-initiated renewal, renewal eligibility checks, and expiry date updates |
+| Access Termination Management | Manual early termination, automatic expiry, and revoking access |
+| Notification Management | Sending notifications for relevant system events |
 
-### 9.3 Lost/Damaged Books and Active Loans
+These are suggested boundaries for Event Modelling. They are not necessarily separate technical services.
 
-This is an important unresolved area.
+## 12. MVP Scope Summary
 
-The system already has identified copy statuses such as Lost and Damaged, and it must preserve the barcode and historical records.
+The initial version should focus on essential functionality.
 
-However, the following behaviour still needs clarification:
-
-- What happens to an active loan when a borrowed book is marked Lost?
-- What happens to an active loan when a borrowed book is marked Damaged?
-- When should the loan be closed?
-- When should a replacement charge be applied?
-- What happens if a Lost or Damaged book is later found or repaired while the original loan is still active?
-
-The reactivation rule itself is confirmed: the existing title and copy can be reactivated, with the original barcode and history preserved.
-
-### 9.4 Reader Blocking and Unblocking
-
-Admin can block a Reader, but the following rules are not yet decided:
-
-- Can a blocked Reader log in?
-- Can a blocked Reader return borrowed books?
-- Can a blocked Reader pay outstanding fines?
-- Can a blocked Reader view their borrowing history?
-- Who can unblock a Reader?
-- Under what conditions can the account be unblocked?
-
-### 9.5 Reports
-
-The Boss wants reports such as:
-
-- Popular books.
-- Books borrowed today.
-- Total fines collected.
-
-However, the exact definitions and calculations are not yet decided.
-
-For example:
-- How is a popular book identified?
-- Does "borrowed today" count issued loans only?
-- Does total fines collected include only successfully paid fines?
-
-### 9.6 Library Rule Changes
-
-Admin can change the borrowing duration.
-
-The following needs clarification:
-
-- Do changes apply only to future loans?
-- Do they also affect existing active loans?
-
-The system should notify Readers when library rules change. The exact notification content and delivery behaviour may need further definition.
-
-### 9.7 Reader Identification and Duplicate Accounts
-
-The system needs a reliable way to identify an existing Reader during registration.
-
-The following needs clarification:
-
-- Is email the unique identifier?
-- Is phone number the unique identifier?
-- Are multiple attributes used together?
-- What should happen if a duplicate Reader is detected?
-
-### 9.8 Other Operational Details
-
-Some additional details may need clarification during detailed design:
-
-- What happens if Staff scans an unknown barcode?
-- What happens if Staff scans a copy that is already Borrowed?
-- What happens if a return is attempted without a matching active loan?
-- What should happen if a barcode is damaged and cannot be scanned?
-
-These should be addressed before finalising the related operational flows.
-
----
-
-## 10. Recommended Event Modelling Boundaries
-
-The persona flows above explain what each person does.
-
-Event Modelling should go one level deeper and identify the meaningful business changes that happen as a result of those actions.
-
-The focus should be on the business events, not merely the screens or buttons.
-
-### 10.1 Persona Flow vs Event Modelling
-
-| Persona Flow | Event Modelling |
+| Persona | MVP Features |
 |---|---|
-| Reader searches for a book | Book Search Performed (if search activity needs to be recorded) |
-| Staff scans a copy | Copy Identified for Checkout |
-| Staff issues a book | Loan Created / Book Issued |
-| Reader submits renewal | Renewal Request Submitted |
-| Staff approves renewal | Renewal Request Approved |
-| Staff rejects renewal | Renewal Request Rejected |
-| Staff scans returned copy | Book Returned / Loan Closed |
-| Reader pays a fine | Fine Payment Recorded |
-| Staff adds a new title | Book Title Added |
-| Staff adds a copy | Physical Copy Added |
-| Admin changes borrowing limit | Borrowing Limit Updated |
-| Admin changes late fee | Late Fee Rule Updated |
+| Guest | Search books, view book details, check availability, register |
+| Member | Login, search books, e-lend books, view e-lent books, view expiry dates, initiate renewal, manually end e-lending, access digital books online |
+| Librarian | Manage digital book catalogue, determine e-lending duration |
 
-The names above are illustrative event candidates. The final event names and boundaries should be established during Event Modelling.
+Other features such as saving books, reservations, advanced reports, and additional account-management capabilities can be considered for future scope.
 
-### 10.2 Three Important Concepts
+Fine calculation, fine payments, replacement charges, physical visits, and offline reading are not included in the current digital-library MVP.
 
-**Command**
+## 13. Important Modelling Guidelines
 
-A command represents an intention to perform an action or change something.
+When creating the Event Model:
 
-Examples:
-- Issue Book
-- Return Book
-- Submit Renewal Request
-- Approve Renewal Request
-- Update Borrowing Limit
+1. Identify commands initiated by the Library User and Librarian.
+2. Identify the events that occur after successful commands.
+3. Identify the read models required to display information to users.
+4. Model e-lending eligibility checks separately from the act of granting e-lending.
+5. Model renewal as a Member-initiated action.
+6. Model renewal eligibility checks separately from successful renewal.
+7. Model manual early termination as a Member-initiated action.
+8. Model automatic e-lending expiry and access revocation separately from manual termination.
+9. Identify notifications triggered by important events.
+10. Keep confirmed business rules separate from unresolved decisions.
+11. Do not model future-scope features as part of the MVP unless their inclusion is confirmed.
 
-**Event**
+## 14. Current Understanding and Next Step
 
-An event records that something has happened successfully.
+The Digital Library Management System has two main personas:
 
-Examples:
-- Book Issued
-- Book Returned
-- Renewal Request Submitted
-- Renewal Request Approved
-- Borrowing Limit Updated
+- **Library User:** Can be a Guest or a Member.
+- **Librarian:** Manages the digital book catalogue and determines the e-lending duration.
 
-**Query**
+The main business process is:
 
-A query retrieves information without changing business state.
+**Search Digital Book → Check Availability → Check E-lending Eligibility → Grant E-lending → Access Digital Book → Member Initiates Renewal (if eligible) → Extend E-lending by 7 Days OR Manually End E-lending OR Access Expires → Revoke Access.**
 
-Examples:
-- Search Books
-- View Borrowed Books
-- Check Return Date
-- View Outstanding Fines
-- View Popular Books
+### Confirmed Renewal Rules
 
-### 10.3 Suggested Areas for Event Modelling
+- Renewal is initiated by the Member.
+- Renewal becomes available exactly 2 days before expiry.
+- The system checks the maximum renewal count.
+- If the Member has not reached the limit, renewal is approved.
+- The new expiry date is 7 days from the renewal date.
+- The system updates the e-lending record and notifies the Member.
+- The exact maximum renewal count remains a hotspot.
 
-The initial Event Modelling exercise can be divided into these business areas:
+### Confirmed Manual Early Termination Rules
 
-1. Reader Registration and Profile Management
-2. Book Catalogue Management
-3. Physical Copy and Barcode Management
-4. Book Issue and Borrowing Eligibility
-5. Book Return and Loan Closure
-6. Renewal Request and Approval
-7. Fine Calculation and Payment
-8. Library Rule Management
-9. Staff Account Management
-10. Reader Blocking and Restrictions
-11. Reports and Notifications
+- The Member can end e-lending before expiry.
+- The system asks for confirmation.
+- Once confirmed, access is revoked immediately.
+- The digital copy becomes available again.
+- Accessing the same book again requires a new e-lending.
+- Previous renewal history is retained.
 
-The unresolved hotspots should remain visible during modelling rather than being converted into assumed behaviour.
+### Confirmed Digital Access Rules
 
----
+- One copy – one user.
+- Offline reading is not supported.
+- Access expires automatically when the expiry date is reached.
+- The system revokes access after expiry.
+- Fine Management is not part of the current requirements.
 
-## 11. MVP Scope Summary
-
-| Area | Included in MVP? | Notes |
-|---|---|---|
-| Reader Registration and Login | Yes | Reader account management |
-| Book Search | Yes | Search by title, author, and category |
-| Book Availability | Yes | Active catalogue |
-| Physical Copy Tracking | Yes | Unique barcode for each copy |
-| Book Issue | Yes | Barcode scan and eligibility checks |
-| Book Return | Yes | Exact copy identified by barcode |
-| Borrowing Limit | Yes | Maximum 3 active loans; Admin configurable |
-| Unpaid Fine Restriction | Yes | Any unpaid balance blocks borrowing |
-| Renewal Request | Yes | Staff approval required |
-| Renewal Notifications | Yes | Final window and pending-request triggers |
-| Fine Management | Yes | Detailed calculation/payment rules need clarification |
-| Catalogue Management | Yes | Add, update, remove, and reactivate titles/copies |
-| Copy Status Management | Yes | Preserve history and barcode |
-| Staff Account Management | Yes | Admin managed |
-| Reader Blocking | Yes | Consequences need clarification |
-| Reports | Yes | Definitions need clarification |
-| Save / Bookmark | No | Future feature |
-| Book Reservation | No | Future feature |
-
----
-
-## 12. Important Modelling Guidelines
-
-1. Do not treat a Book Title and a Physical Copy as the same thing.
-2. Every physical copy has its own unique barcode.
-3. A loan associates a specific physical copy with a specific Reader.
-4. Book return must identify the exact physical copy.
-5. A Reader cannot borrow if they already have 3 active loans.
-6. A Reader cannot borrow while any unpaid fine remains.
-7. Staff cannot override the borrowing restrictions.
-8. Staff makes the final renewal approval/rejection decision.
-9. A Pending renewal request does not change the original due date.
-10. A title removed from the active catalogue must retain its historical records.
-11. Reactivating a title must reuse the existing title and physical copy records.
-12. Saving a book and reserving a book are different features.
-13. Save and Reserve are outside the current MVP.
-14. Do not assume unresolved hotspot behaviour.
-15. Keep the Reader, Staff, and Admin flows connected to the same library business operations.
-
----
-
-## 13. Current Understanding and Next Step
-
-The current requirements establish the main responsibilities of the three personas and the core library operations.
-
-The most important business rules are now identified:
-
-- Individual physical copies are tracked using unique barcodes.
-- Borrowing is restricted by the global active-loan limit and outstanding unpaid fines.
-- Staff controls the final renewal decision.
-- Fine rules are configurable by Admin.
-- Lost and Damaged copies have to be handled without losing historical records.
-- Titles with no usable copies are removed from the active catalogue and can later be reactivated.
-- Save and Reserve are future features, not MVP requirements.
-
-The remaining hotspots should be kept visible and resolved before their related business behaviour is finalised.
-
-**Recommended next step:**
-
-Start Event Modelling with the core borrowing journey:
-
-**Reader → Search Book → Staff Scans Copy → System Validates Eligibility → Loan Created → Reader Borrows Book.**
-
-This journey touches the Reader, Staff, physical copy, barcode, borrowing rules, and loan records. It provides a practical starting point for identifying commands, events, queries, validations, and notifications.
+The next step is to resolve the remaining hotspots, particularly the maximum renewal count, and then finalise the Event Model based on the agreed requirements.
