@@ -77,6 +77,7 @@ Responsibilities include:
 | Renew E-lending | Initiate renewal when the renewal option is available. |
 | End E-lending | Manually end e-lending before the expiry date. |
 | Manage Profile | View and update profile information. |
+| Receive Notifications	| Receive notifications before e-lending expiry, after successful renewal, and when e-lending expires. |
 
 ### 3.3 Librarian Features
 
@@ -200,6 +201,16 @@ For this system, when e-lending expires, the system revokes access.
 - Offline reading is not supported.
 - Access is controlled by the system.
 
+### 4.10 E-lending Notifications
+
+The system must notify Members in the following situations:
+
+1. **Before E-lending Expiry:** The system sends a notification to the Member before the e-lending expiry date.
+2. **Successful Renewal:** The system sends a notification to the Member after a renewal is successfully completed.
+3. **E-lending Expiry:** The system sends a notification to the Member when the e-lending period expires and access is revoked.
+
+These notifications keep Members informed about their e-lending status and important expiry-related updates.
+
 ## 5. Important Business Flows
 
 ### 5.1 Guest Flow
@@ -290,7 +301,8 @@ flowchart TD
     A[E-lending is active] --> B[Expiry date is reached]
     B --> C[System ends e-lending]
     C --> D[Revoke Member access]
-    D --> E[Make digital copy available]
+    D --> E[Notify Member about expiry]
+    E --> F[Make digital copy available] 
 ```
 
 ### 5.7 Digital Book Catalogue Management Flow
@@ -402,9 +414,7 @@ These are areas where business rules are not yet clear and need discussion befor
 ### 9.4 Reports and Notifications
 
 - What reports should be available to the Librarian?
-- Should Members receive notifications before an e-lending period expires?
-- Should Members receive notifications when renewal is successful?
-- Should Members receive notifications when access expires?
+- How many days before expiry should the system send the reminder notification?
 
 ## 10. Low-Complexity Scenarios
 
@@ -455,11 +465,9 @@ The initial version should focus on essential functionality.
 |---|---|
 | Guest | Search books, view book details, check availability, register |
 | Member | Login, search books, e-lend books, view e-lent books, view expiry dates, initiate renewal, manually end e-lending, access digital books online |
-| Librarian | Manage digital book catalogue, determine e-lending duration, configure maximum active e-lending limit |
+| Librarian | Manage digital book catalogue, set e-lending duration, set maximum active e-lending limit |
 
 Other features such as saving books, reservations, advanced reports, and additional account-management capabilities can be considered for future scope.
-
-Fine calculation, fine payments, replacement charges, physical visits, and offline reading are not included in the current digital-library MVP.
 
 ## 13. Important Modelling Guidelines
 
@@ -484,7 +492,7 @@ When creating the Event Model:
 The Digital Library Management System has two main personas:
 
 - **Library User:** Can be a Guest or a Member.
-- **Librarian:** Manages the digital book catalogue, determines the e-lending duration, and configures the maximum active e-lending limit.
+- **Librarian:** Manages the digital book catalogue, sets the e-lending duration, and sets the maximum active e-lending limit.
 
 The main business process is:
 
