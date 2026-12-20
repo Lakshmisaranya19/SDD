@@ -12,7 +12,10 @@ The system supports:
 - Members initiating renewal when eligible.
 - Members manually ending e-lending before the expiry date.
 - Automatic expiry and revocation of access when the expiry date is reached.
-- Librarians managing the digital book catalogue and determining the e-lending duration.
+- Librarians managing the digital book catalogue and digital copies.
+- Librarians setting e-lending policies.
+- Librarians viewing Member information and e-lending activities.
+- Notifications about e-lending expiry and renewal activities.
 
 The purpose of this document is to identify the system requirements, business rules, important workflows, and areas that need clarification before Event Modelling.
 
@@ -39,19 +42,33 @@ A Library User can interact with the system in two ways.
 - Can initiate renewal when the renewal option is available.
 - Can manually end e-lending before its expiry date.
 - Can manage their profile.
+- Can receive notifications related to e-lending.
 
 ### 2.2 Librarian
 
 The Librarian manages the digital library's operations.
 
 Responsibilities include:
-- Managing the digital book catalogue.
-- Adding new digital books.
-- Updating book information.
-- Removing books from the catalogue when required.
-- Determining the e-lending duration.
-- Configuring the maximum active e-lending limit.
-- Handling member-related issues within authorised responsibilities.
+
+**Catalogue and Digital Copy Management**
+- Adding new digital books to the catalogue.
+- Updating existing book information.
+- Removing books from the catalogue.
+- Marking books as unavailable for new e-lending when they are being phased out.
+
+**E-lending Policy Configuration**
+- Setting the default e-lending duration.
+- Setting the maximum active e-lending limit.
+- Setting the expiry reminder timing.
+
+**Member Account Oversight**
+- Viewing registered Members.
+- Viewing Member e-lending status.
+
+**Operational Visibility**
+- Viewing active e-lendings.
+- Viewing past e-lending records.
+- Viewing basic library summary information.
 
 ## 3. Features by Persona
 
@@ -77,47 +94,64 @@ Responsibilities include:
 | Renew E-lending | Initiate renewal when the renewal option is available. |
 | End E-lending | Manually end e-lending before the expiry date. |
 | Manage Profile | View and update profile information. |
-| Receive Notifications	| Receive notifications before e-lending expiry, after successful renewal, and when e-lending expires. |
+| Receive Notifications | Receive notifications before e-lending expiry, after successful renewal, and when e-lending expires. |
 
 ### 3.3 Librarian Features
 
 | Feature | Description |
 |---|---|
-| Manage Catalogue | Add, update, and remove digital books. |
-| Determine E-lending Duration | Decide the duration for which a digital book can be e-lent. |
-| Configure Maximum Active E-lending Limit | Configure the maximum number of active e-lent books a Member can have. |
-| Manage Members | Handle member-related issues within authorised responsibilities. |
+| Add a Digital Book | Add a new digital book with its basic details and digital copy identifier. |
+| Update Book Information | Edit the details of an existing digital book. |
+| Remove or Unlist a Digital Book | Remove a book immediately or mark it as unavailable for new e-lending when it has an active e-lending. |
+| Configure E-lending Duration | Set the standard e-lending period. The new duration applies only to new e-lendings. |
+| Configure Maximum Active E-lending Limit | Set the maximum number of books a Member can actively e-lend at the same time. |
+| Configure Expiry Reminder Timing | Set how many days before expiry the system sends a reminder notification. |
+| View Registered Members | Search and view registered Members and their current e-lending status. |
+| View Active E-lendings | View currently active e-lendings, including the Member, book, and expiry date. |
+| View E-lending History | View completed, manually ended, and expired e-lending records. |
+| View Library Overview | View basic operational counts, including catalogue books, available books, e-lent books, and registered Members. |
 
 ## 4. Confirmed Business Rules
 
 ### 4.1 Digital Book Catalogue and Availability
 
-- Members and guests can search for digital books.
+- Members and Guests can search for digital books.
 - Books can be searched by title, author, and category.
 - Users can view book details.
 - Users can check whether a book is available for e-lending.
-- Only available books can proceed through the e-lending process.
+- Only books available for new e-lending can be e-lent.
 - The system follows a **one copy – one user** model.
 - A digital copy can be actively e-lent to only one Member at a time.
+- A book can be marked as **Unavailable for New E-lending** by the Librarian when it is being phased out of the catalogue.
+- A book marked as Unavailable for New E-lending cannot be e-lent by new Members.
+- An existing Member can continue accessing the book until their current e-lending expiry date.
+- A book marked as Unavailable for New E-lending cannot be renewed.
+- Once its current active e-lending ends or expires, the system revokes access and the book is removed from the catalogue.
 
 ### 4.2 Maximum Active E-lending Limit
 
-- A Member can have a maximum of 3 active e-lent books.
+- The default maximum active e-lending limit is 3 books per Member.
 - The limit applies globally to each Member.
-- A Member who has already reached the limit cannot e-lend another book.
-- The Member must end an existing e-lending period or wait for an existing one to expire before accessing another book, if the limit has been reached.
-- The Librarian has the authority to configure the maximum active e-lending limit.
+- The Librarian can change the maximum active e-lending limit.
+- A Member who has reached the configured limit cannot e-lend another book.
+- The Member must end an existing e-lending period or wait for an existing one to expire before e-lending another book.
+
+**When the Librarian changes the limit:**
+
+- If the Librarian lowers the limit from 3 to 2, Members who currently have 3 active e-lendings can continue accessing those books until their e-lendings end or expire.
+- However, they cannot e-lend another book while their active e-lending count is 2 or more.
+- Once their active e-lending count drops below 2, they can e-lend another available book, subject to the other eligibility conditions.
 
 ### 4.3 E-lending Eligibility
 
 Before granting e-lending, the system checks:
 
-1. Whether the Member has reached the maximum active e-lending limit.
-2. Whether the selected digital book is available.
+1. Whether the selected digital book is available for new e-lending.
+2. Whether the Member has reached the maximum active e-lending limit.
 
 If both conditions are satisfied:
 - The system grants e-lending.
-- An e-lending record is created.
+- A new e-lending record is created.
 - An e-lending expiry date is assigned.
 - The Member can access the digital book.
 
@@ -128,15 +162,17 @@ If either condition fails, e-lending is not granted.
 - A Member selects an available digital book.
 - The system checks e-lending eligibility.
 - If the Member is eligible, e-lending is granted.
-- The system creates an e-lending record.
-- The system assigns an expiry date based on the configured e-lending duration.
+- The system creates a new e-lending record.
+- The system assigns an expiry date based on the configured default e-lending duration.
 - The Member can access the digital book until the expiry date.
+- Every new e-lending record starts with a renewal count of 0 of 2.
 
 ### 4.5 Viewing Currently E-lent Books
 
 - Members can view all their currently e-lent books.
 - Members can view the expiry date of each e-lent book.
 - Members can identify which books are eligible for renewal.
+- Members can see when a book is not eligible for renewal because it has been marked Unavailable for New E-lending.
 
 ### 4.6 E-lending Renewal Rules
 
@@ -149,8 +185,9 @@ If either condition fails, e-lending is not granted.
 - Each successful renewal extends the e-lending period by 7 days from the date the Member initiates the renewal.
 - After successful renewal, the system updates the e-lending record and notifies the Member.
 - Renewal is never automatic; the Member must initiate it.
+- **A book marked as Unavailable for New E-lending cannot be renewed**, even if the current Member is still within their active e-lending period.
 - When an e-lending ends or expires, its renewal history remains associated with that completed record.
-- If the same Member e-lends the same title again later, a new e-lending record is created and its renewal count starts at **0 of 2**.
+- If the same Member e-lends the same title again later, a new e-lending record is created and its renewal count starts at 0 of 2.
 - The previous e-lending record's renewal count does not carry forward to the new record.
 
 **Example: How the Renewal Limit Works**
@@ -159,7 +196,7 @@ Suppose Title **SS** has a maximum renewal limit of **2 renewals per e-lending r
 
 | Action by Member | Renewal Count | System Decision | Result |
 |---|---:|---|---|
-| Initial E-lending (SS01) | 0 of 2 | Allowed | Digital book access granted for 7 days. |
+| Initial E-lending (SS01) | 0 of 2 | Allowed | Digital book access granted for the configured duration. |
 | 1st Renewal | 1 of 2 | **Allowed (0 < 2)** | Expiry date extended; renewal count becomes 1. |
 | 2nd Renewal | 2 of 2 | **Allowed (1 < 2)** | Expiry date extended; renewal count becomes 2. |
 | 3rd Renewal Attempt | 2 of 2 | **Blocked (2 = 2)** | Renewal limit reached for this e-lending record. |
@@ -175,9 +212,10 @@ Suppose Title **SS** has a maximum renewal limit of **2 renewals per e-lending r
 - The system revokes the Member's access to the digital book.
 - The e-lending record is updated to reflect that e-lending has ended.
 - The digital copy becomes available for another Member, subject to the one copy – one user rule.
-- If the Member wants to access the same book again, it is treated as a new e-lending.
+- If the book has been marked Unavailable for New E-lending, it is removed from the catalogue after the active e-lending ends.
+- If the Member wants to access the same book again, it is treated as a new e-lending, provided the book is still available for new e-lending.
 - The Member must satisfy the e-lending eligibility conditions again.
-- The new e-lending record starts with a fresh renewal count of 0 of 2.
+- A new e-lending record starts with a fresh renewal count of 0 of 2.
 
 ### 4.8 Automatic E-lending Expiry and Access Revocation
 
@@ -185,9 +223,10 @@ Suppose Title **SS** has a maximum renewal limit of **2 renewals per e-lending r
 - If the Member does not renew the book, e-lending expires when the expiry date is reached.
 - The system automatically ends the Member's access to the digital book.
 - The system updates the e-lending record to reflect its expired status.
-- The digital copy becomes available for another Member, subject to the one copy – one user rule.
+- The digital copy becomes available for another Member, subject to the one copy – one user rule, if the book is still available for new e-lending.
 - The renewal history remains associated with the completed e-lending record.
 - If the Member e-lends the same title again later, a new e-lending record is created with a renewal count of 0 of 2.
+- If the book was marked Unavailable for New E-lending, the system removes it from the catalogue after the active e-lending expires instead of making it available for another Member.
 
 **Terminology:**
 - **Automatic Access Expiry:** The permitted e-lending period reaches its end date.
@@ -205,11 +244,45 @@ For this system, when e-lending expires, the system revokes access.
 
 The system must notify Members in the following situations:
 
-1. **Before E-lending Expiry:** The system sends a notification to the Member before the e-lending expiry date.
+1. **Before E-lending Expiry:** The system sends a notification to the Member before the e-lending expiry date. The Librarian sets how many days before expiry the reminder is sent.
 2. **Successful Renewal:** The system sends a notification to the Member after a renewal is successfully completed.
 3. **E-lending Expiry:** The system sends a notification to the Member when the e-lending period expires and access is revoked.
 
 These notifications keep Members informed about their e-lending status and important expiry-related updates.
+
+### 4.11 Catalogue Removal and Unlisting Rules
+
+The Librarian can remove or unlist a digital book depending on whether it has an active e-lending.
+
+**If the book has no active e-lending:**
+- The Librarian can remove the book from the catalogue immediately.
+
+**If the book has an active e-lending:**
+- The Librarian marks the book as **Unavailable for New E-lending**.
+- The book is no longer available for new Members to e-lend.
+- The current Member can continue reading until their existing expiry date.
+- The current Member cannot renew the e-lending.
+- When the current e-lending ends or expires, the system revokes access and removes the book from the catalogue.
+
+This allows the current Member to complete their existing e-lending period while preventing further e-lendings of a book being phased out.
+
+### 4.12 E-lending Policy Configuration Rules
+
+**Default E-lending Duration**
+- The Librarian sets the default number of days for which a digital book can be e-lent.
+- The Librarian can update this duration at any time.
+- A new duration applies only to new e-lending records.
+- Existing active e-lending records retain their original expiry dates.
+
+**Maximum Active E-lending Limit**
+- The Librarian sets the global maximum number of books a Member can actively e-lend at the same time.
+- The default limit is 3.
+- If the Librarian lowers the limit, existing active e-lendings are not ended automatically.
+- Members who are at or above the new limit cannot e-lend another book until their active count drops below the configured limit.
+
+**Expiry Reminder Timing**
+- The Librarian sets how many days before expiry the system sends the expiry reminder notification.
+- The system uses this setting when sending reminders to Members.
 
 ## 5. Important Business Flows
 
@@ -250,9 +323,9 @@ flowchart TD
 flowchart TD
     A[Member logs in] --> B[Search for a digital book]
     B --> C[View book details]
-    C --> D{Book available?}
+    C --> D{Book available for new e-lending?}
     D -->|No| E[Display unavailable status]
-    D -->|Yes| F[Check e-lending eligibility]
+    D -->|Yes| F[Check Member e-lending eligibility]
     F --> G{Maximum active limit reached?}
     G -->|Yes| H[Display limit reached message]
     G -->|No| I[Grant e-lending]
@@ -267,16 +340,18 @@ flowchart TD
 ```mermaid
 flowchart TD
     A[Member views currently e-lent books] --> B[Selects a book]
-    B --> C{Exactly 2 days before expiry?}
-    C -->|No| D[Renewal option unavailable]
-    C -->|Yes| E[Member chooses Renew]
-    E --> F{Has this e-lending record used 2 renewals?}
-    F -->|Yes| G[Renewal not allowed]
-    F -->|No| H[Approve renewal]
-    H --> I[Increase renewal count by 1]
-    I --> J[Set expiry to 7 days from renewal date]
-    J --> K[Update e-lending record]
-    K --> L[Notify Member]
+    B --> C{Book available for new e-lending?}
+    C -->|No - Unavailable for New E-lending| D[Renewal not allowed]
+    C -->|Yes| E{Exactly 2 days before expiry?}
+    E -->|No| F[Renewal option unavailable]
+    E -->|Yes| G[Member chooses Renew]
+    G --> H{Has this e-lending record used 2 renewals?}
+    H -->|Yes| I[Renewal not allowed]
+    H -->|No| J[Approve renewal]
+    J --> K[Increase renewal count by 1]
+    K --> L[Set expiry to 7 days from renewal date]
+    L --> M[Update e-lending record]
+    M --> N[Notify Member]
 ```
 
 ### 5.5 Manual Early Termination Flow
@@ -291,7 +366,9 @@ flowchart TD
     E -->|Yes| G[End e-lending]
     G --> H[Revoke Member access]
     H --> I[Update e-lending record]
-    I --> J[Make digital copy available]
+    I --> J{Book marked Unavailable for New E-lending?}
+    J -->|Yes| K[Remove book from catalogue]
+    J -->|No| L[Make digital copy available]
 ```
 
 ### 5.6 Automatic E-lending Expiry Flow
@@ -301,8 +378,11 @@ flowchart TD
     A[E-lending is active] --> B[Expiry date is reached]
     B --> C[System ends e-lending]
     C --> D[Revoke Member access]
-    D --> E[Notify Member about expiry]
-    E --> F[Make digital copy available] 
+    D --> E[Update e-lending status to Expired]
+    E --> F[Notify Member about expiry]
+    F --> G{Book marked Unavailable for New E-lending?}
+    G -->|Yes| H[Remove book from catalogue]
+    G -->|No| I[Make digital copy available]
 ```
 
 ### 5.7 Digital Book Catalogue Management Flow
@@ -310,12 +390,31 @@ flowchart TD
 ```mermaid
 flowchart TD
     A[Librarian opens catalogue management] --> B{Select operation}
-    B -->|Add| C[Enter digital book details]
+    B -->|Add| C[Enter book details and digital copy identifier]
     C --> D[Add book to catalogue]
     B -->|Update| E[Select existing book]
-    E --> F[Update book details]
-    B -->|Remove - Hotspot| G[Select book]
-    G --> H[Remove book from catalogue]
+    E --> F[Update book information]
+    B -->|Remove or Unlist| G[Select book]
+    G --> H{Has active e-lending?}
+    H -->|No| I[Remove book immediately]
+    H -->|Yes| J[Mark Unavailable for New E-lending]
+    J --> K[Allow current Member access until existing expiry]
+    K --> L[Prevent renewal and new e-lending]
+    L --> M[After e-lending ends or expires, revoke access]
+    M --> N[Remove book from catalogue]
+```
+
+### 5.8 E-lending Policy Configuration Flow
+
+```mermaid
+flowchart TD
+    A[Librarian opens policy settings] --> B{Select setting}
+    B -->|E-lending Duration| C[Set default e-lending duration]
+    C --> D[Apply to new e-lending records only]
+    B -->|Maximum Active Limit| E[Set maximum active e-lending limit]
+    E --> F[Apply limit to future eligibility checks]
+    B -->|Expiry Reminder Timing| G[Set reminder timing]
+    G --> H[Use timing for expiry reminders]
 ```
 
 ## 6. Persona-Based Application Flows
@@ -336,40 +435,51 @@ flowchart TD
 2. Member searches for a digital book.
 3. Member checks availability.
 4. Member selects a book for e-lending.
-5. System checks e-lending eligibility.
+5. The system checks whether the book is available for new e-lending and whether the Member is within the maximum active e-lending limit.
 6. If eligible, e-lending is granted and a new e-lending record is created with a renewal count of 0 of 2.
 7. Member accesses the digital book online.
 8. Member views currently e-lent books and expiry dates.
-9. Exactly 2 days before expiry, the renewal option becomes available.
+9. Exactly 2 days before expiry, the renewal option becomes available, provided the book has not been marked Unavailable for New E-lending.
 10. Member chooses Renew if they want to extend the e-lending period.
-11. System checks the renewal count for that specific e-lending record.
-12. If fewer than 2 renewals have been used, the system approves the renewal, increases the count by one, and extends e-lending by 7 days from the renewal date.
-13. If 2 renewals have already been used, further renewal is not allowed for that record.
+11. The system checks the renewal count for that specific e-lending record.
+12. If fewer than 2 renewals have been used and the book is eligible for renewal, the system approves the renewal, increases the count by one, and extends e-lending by 7 days from the renewal date.
+13. If 2 renewals have already been used, or the book is marked Unavailable for New E-lending, renewal is not allowed.
 14. Member can manually end e-lending before expiry by confirming the action.
 15. If the Member does not renew or end e-lending early, access expires and is revoked automatically.
-16. If the Member e-lends the same title again later, the new e-lending record starts with a renewal count of 0 of 2.
+16. Member receives notifications before expiry, after successful renewal, and when e-lending expires.
+17. If the Member e-lends the same title again later, the new e-lending record starts with a renewal count of 0 of 2, provided the title is available for new e-lending.
 
 ### 6.3 Librarian Flow
 
 1. Librarian logs in.
 2. Librarian manages the digital book catalogue.
-3. Librarian sets the e-lending duration.
-4. Librarian sets the maximum active e-lending limit.
-5. The system uses the configured duration when assigning an expiry date to a new e-lending record.
-6. When a Member requests to e-lend a book, the system checks whether the Member has already reached the maximum active e-lending limit set by the Librarian.
+3. Librarian adds new digital books with their basic details and digital copy identifiers.
+4. Librarian updates existing book information when required.
+5. If a book has no active e-lending, the Librarian can remove it immediately.
+6. If a book has an active e-lending, the Librarian marks it as Unavailable for New E-lending.
+7. The current Member can continue reading until the existing expiry date, but cannot renew the book.
+8. After the active e-lending ends or expires, the system revokes access and removes the book from the catalogue.
+9. Librarian sets the default e-lending duration.
+10. Librarian sets the maximum active e-lending limit.
+11. Librarian sets the expiry reminder timing.
+12. Librarian views registered Members and their e-lending status.
+13. Librarian views active e-lendings and past e-lending history.
+14. Librarian views the basic library overview.
 
 ## 7. How the Two Personas Interact
 
 | Library User | Librarian |
 |---|---|
-| Searches for digital books | Manages the digital book catalogue |
-| Checks book availability | Updates catalogue information |
-| Requests e-lending | System grants e-lending based on eligibility |
-| Views currently e-lent books | Sets e-lending duration |
-| Initiates renewal | Sets the maximum active e-lending limit |
-| Ends e-lending early | No Librarian approval is required for early termination |
+| Searches for digital books | Adds and updates digital books |
+| Checks book availability | Removes or unlists digital books |
+| Requests e-lending | Sets e-lending duration |
+| Views currently e-lent books | Sets maximum active e-lending limit |
+| Initiates renewal | Sets expiry reminder timing |
+| Ends e-lending early | Views registered Members |
+| Receives e-lending notifications | Views active e-lendings and e-lending history |
+| Accesses digital books online | Views the basic library overview |
 
-The system connects the two personas by processing Member requests and allowing the Librarian to perform the required management activities.
+The system connects the two personas by processing Member requests and allowing the Librarian to manage catalogue information, e-lending policies, and operational activities.
 
 ## 8. Additional Features — Future Scope
 
@@ -392,43 +502,34 @@ Reservation is not currently part of the e-lending renewal process.
 
 These are areas where business rules are not yet clear and need discussion before finalising the Event Model.
 
-### 9.1 Digital Book Availability
+### 9.1 Member Account Suspension / Reactivation
 
-- The current model follows one copy – one user.
-- What happens if a digital book is removed from the catalogue while a Member has an active e-lending record?
-- What happens if the digital book becomes unavailable due to a catalogue or licensing change?
+- Can the Librarian suspend or reactivate a Member account?
+- If a Member account is suspended, can they still finish reading their currently active e-lent books until expiry, or is access revoked immediately?
+- Can a suspended Member renew an active e-lending?
 
-### 9.2 E-lending Duration and Configuration
+### 9.2 Digital Book Availability
 
-- The Librarian sets the e-lending duration.
-- Can the Librarian change the e-lending duration at any time?
-- If the duration changes, does it affect existing active e-lending records or only new ones?
+- What happens if a digital book becomes unavailable due to a catalogue or licensing issue that is not part of the Librarian's planned removal process?
+- Should any additional notification be sent to a Member if an active e-lent book becomes unavailable for reasons other than planned removal?
 
-### 9.3 Member Account Management
+### 9.3 Reports and Library Overview
 
-- Can a Member be blocked or suspended?
-- Who can block or unblock a Member?
-- What happens to active e-lending records when a Member is blocked?
-- How are duplicate Member accounts handled?
-
-### 9.4 Reports and Notifications
-
-- What reports should be available to the Librarian?
-- How many days before expiry should the system send the reminder notification?
+- Are any additional reports required beyond the basic counts and e-lending lists?
+- Should the Librarian be able to filter or export e-lending history?
 
 ## 10. Low-Complexity Scenarios
 
 ### 10.1 Manual Early Termination
 
-The following scenarios should be considered when modelling manual early termination.
-
 | Scenario | Expected Behaviour |
 |---|---|
-| Member ends e-lending early | Access is revoked immediately and the digital copy becomes available again. |
+| Member ends e-lending early | Access is revoked immediately. If the book is still available for new e-lending, the digital copy becomes available again. |
 | Member accidentally selects End E-lending | The system asks for confirmation before ending e-lending. If the Member cancels, e-lending remains active. |
-| Member wants to access the same book again | A new e-lending is created if the digital copy is available and the Member is eligible. |
+| Member wants to access the same book again | A new e-lending is created if the book is available for new e-lending and the Member is eligible. |
 | Member ends e-lending after renewal | The current e-lending ends. Its previous renewal history is retained. |
 | Member ends one book while at the maximum active limit | The active e-lending count decreases by one, allowing the Member to e-lend another available book, subject to eligibility. |
+| Member ends a book marked Unavailable for New E-lending | Access is revoked and the book is removed from the catalogue. |
 
 ### 10.2 Renewal Count Scenarios
 
@@ -438,9 +539,21 @@ The following scenarios should be considered when modelling manual early termina
 | Member successfully renews once | Renewal count becomes 1 of 2. |
 | Member successfully renews twice | Renewal count becomes 2 of 2. No further renewal is allowed for that record. |
 | Member ends or allows the e-lending to expire after using both renewals | The completed record retains its renewal history. |
-| Member e-lends the same title again later | A new e-lending record is created with a renewal count of 0 of 2. |
+| Member e-lends the same title again later | A new e-lending record is created with a renewal count of 0 of 2, if the book is available for new e-lending. |
 
-These scenarios can be handled using the existing E-lending Renewal and Manual Early Termination flows. A separate permanent renewal counter for a Member and title combination is not required.
+### 10.3 Catalogue Removal Scenarios
+
+| Scenario | Expected Behaviour |
+|---|---|
+| Librarian removes a book with no active e-lending | The book is removed from the catalogue immediately. |
+| Librarian tries to remove a book with an active e-lending | The book is marked Unavailable for New E-lending instead of being removed immediately. |
+| Member searches for a book marked Unavailable for New E-lending | The book is not available for new e-lending. |
+| Current Member reads a book marked Unavailable for New E-lending | The Member can continue reading until the existing expiry date. |
+| Current Member tries to renew a book marked Unavailable for New E-lending | Renewal is not allowed. |
+| Current e-lending expires | Access is revoked and the book is removed from the catalogue. |
+| Current Member ends e-lending early | Access is revoked and the book is removed from the catalogue. |
+
+These scenarios can be handled using the existing Catalogue Management, E-lending Renewal, and Access Termination flows.
 
 ## 11. Recommended Event Modelling Boundaries
 
@@ -448,12 +561,14 @@ The following areas can be considered as potential modelling boundaries.
 
 | Area | Main Responsibility |
 |---|---|
-| Member Management | Registration, login, and Member profile management |
-| Digital Book Catalogue | Adding, updating, searching, and removing digital books |
+| Member Management | Registration, login, Member profile management, and registered Member information |
+| Digital Book Catalogue | Adding, updating, searching, unlisting, and removing digital books |
 | E-lending Management | Eligibility checks, granting e-lending, and managing active e-lending records |
+| E-lending Policy Management | Setting default e-lending duration and maximum active e-lending limit |
 | E-lending Renewal Management | Member-initiated renewal, renewal eligibility checks, renewal count per e-lending record, and expiry date updates |
 | Access Termination Management | Manual early termination, automatic expiry, and revoking access |
-| Notification Management | Sending notifications for relevant system events |
+| Notification Management | Sending expiry reminders, successful renewal notifications, and e-lending expiry notifications |
+| Library Overview and History | Viewing active e-lendings, past e-lending records, registered Members, and basic operational counts |
 
 These are suggested boundaries for Event Modelling. They are not necessarily separate technical services.
 
@@ -464,10 +579,12 @@ The initial version should focus on essential functionality.
 | Persona | MVP Features |
 |---|---|
 | Guest | Search books, view book details, check availability, register |
-| Member | Login, search books, e-lend books, view e-lent books, view expiry dates, initiate renewal, manually end e-lending, access digital books online |
-| Librarian | Manage digital book catalogue, set e-lending duration, set maximum active e-lending limit |
+| Member | Login, search books, e-lend books, view e-lent books, view expiry dates, initiate renewal, manually end e-lending, access digital books online, receive e-lending notifications |
+| Librarian | Add and update digital books, remove or unlist books, set e-lending duration, set maximum active e-lending limit, set expiry reminder timing, view registered Members, view active e-lendings, view e-lending history, view basic library overview |
 
 Other features such as saving books, reservations, advanced reports, and additional account-management capabilities can be considered for future scope.
+
+Fine calculation, fine payments, replacement charges, physical visits, and offline reading are not included in the current digital-library MVP.
 
 ## 13. Important Modelling Guidelines
 
@@ -481,18 +598,24 @@ When creating the Event Model:
 6. Model renewal eligibility checks separately from successful renewal.
 7. Maintain the renewal count on the individual e-lending record.
 8. Create a fresh renewal count for every new e-lending record.
-9. Model manual early termination as a Member-initiated action.
-10. Model automatic e-lending expiry and access revocation separately from manual termination.
-11. Identify notifications triggered by important events.
-12. Keep confirmed business rules separate from unresolved decisions.
-13. Do not model future-scope features as part of the MVP unless their inclusion is confirmed.
+9. Prevent renewal when a book is marked Unavailable for New E-lending.
+10. Model manual early termination as a Member-initiated action.
+11. Model automatic e-lending expiry and access revocation separately from manual termination.
+12. Model immediate removal separately from marking a book Unavailable for New E-lending.
+13. Model the removal of an unlisted book after its active e-lending ends or expires.
+14. Model Librarian policy changes separately from the e-lending records affected by those policies.
+15. Apply changes to the default e-lending duration only to new e-lending records.
+16. Apply the current maximum active e-lending limit during Member eligibility checks.
+17. Identify notifications triggered by important events.
+18. Keep confirmed business rules separate from unresolved decisions.
+19. Do not model future-scope features as part of the MVP unless their inclusion is confirmed.
 
 ## 14. Current Understanding and Next Step
 
 The Digital Library Management System has two main personas:
 
 - **Library User:** Can be a Guest or a Member.
-- **Librarian:** Manages the digital book catalogue, sets the e-lending duration, and sets the maximum active e-lending limit.
+- **Librarian:** Manages the digital book catalogue, sets e-lending policies, views Member and e-lending information, and monitors basic library operations.
 
 The main business process is:
 
@@ -505,20 +628,36 @@ The main business process is:
 - A maximum of 2 successful renewals is allowed per e-lending record.
 - The renewal count belongs to the individual e-lending record, not permanently to the Member and title combination.
 - The system checks the renewal count for the current e-lending record.
-- If fewer than 2 renewals have been used, renewal can be approved.
+- If fewer than 2 renewals have been used, renewal can be approved, provided the book is not marked Unavailable for New E-lending.
 - Each successful renewal extends the e-lending period by 7 days from the renewal date.
 - The system updates the e-lending record and notifies the Member.
 - A new e-lending record starts with a renewal count of 0 of 2, even if the Member e-lends the same title again later.
 - The previous e-lending record retains its renewal history.
 
-### Confirmed Manual Early Termination Rules
+### Confirmed Catalogue Removal Rules
 
-- The Member can end e-lending before expiry.
-- The system asks for confirmation.
-- Once confirmed, access is revoked immediately.
-- The digital copy becomes available again.
-- Accessing the same book again requires a new e-lending.
-- The new e-lending record starts with a fresh renewal count.
+- The Librarian can remove a book immediately if it has no active e-lending.
+- If the book has an active e-lending, the Librarian marks it Unavailable for New E-lending.
+- No new Member can e-lend the book.
+- The current Member can continue reading until the existing expiry date.
+- The current Member cannot renew the book.
+- When the active e-lending ends or expires, access is revoked and the book is removed from the catalogue.
+
+### Confirmed E-lending Policy Rules
+
+- The Librarian sets the default e-lending duration.
+- A change to the default duration applies only to new e-lending records.
+- Existing active e-lendings retain their original expiry dates.
+- The Librarian sets the maximum active e-lending limit.
+- The default maximum active e-lending limit is 3.
+- The Librarian sets the expiry reminder timing.
+
+### Confirmed Notification Rules
+
+- Members receive a notification before e-lending expiry.
+- Members receive a notification after successful renewal.
+- Members receive a notification when e-lending expires and access is revoked.
+- The Librarian sets the number of days before expiry for the reminder notification.
 
 ### Confirmed Digital Access Rules
 
