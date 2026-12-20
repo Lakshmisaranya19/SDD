@@ -288,6 +288,197 @@ This allows the current Member to complete their active e-lending period while p
 - The Librarian sets how many days before expiry the system sends the expiry reminder notification.
 - The system uses this setting when sending reminders to Members.
 
+## 4.13 Book Addition and Update Management
+
+### 4.13.1 Add a New Digital Book
+
+The Librarian can add a new digital book to the catalogue.
+
+**Flow:**
+
+1. The Librarian opens Catalogue Management.
+2. The Librarian selects Add New Book.
+3. The system displays the book creation form.
+4. The Librarian enters the book information and uploads the digital content.
+5. The Librarian submits the information.
+6. The system validates the submitted information and uploaded content.
+7. If validation fails, the system displays the errors and allows the Librarian to correct them.
+8. If validation succeeds, the system creates a new Book record.
+9. The digital book is added to the catalogue.
+10. The book becomes Available for New E-lending.
+11. The system confirms successful addition.
+
+**Flowchart:**
+
+```mermaid
+flowchart TD
+    A[Librarian opens Catalogue Management] --> B[Selects Add New Book]
+    B --> C[System displays book creation form]
+    C --> D[Librarian enters book information and uploads digital content]
+    D --> E[Librarian submits the information]
+    E --> F{Is the submitted information valid?}
+    F -->|No| G[Display validation errors]
+    G --> D
+    F -->|Yes| H[Create Book record]
+    H --> I[Add digital book to catalogue]
+    I --> J[Set status to Available for New E-lending]
+    J --> K[Confirm successful addition]
+```
+
+### 4.13.2 Update an Existing Digital Book
+
+When updating an existing digital book, the Librarian can perform different types of updates. The system must handle each update according to its impact on Members who currently have Active E-lendings.
+
+The following update scenarios are covered:
+
+#### A. Metadata Updates
+
+Examples:
+- Correcting book information.
+- Updating the description.
+- Changing the cover image.
+- Updating category information.
+
+**Expected behaviour:**
+
+- The Librarian selects an existing book and chooses Update Book.
+- The system displays the current book information.
+- The Librarian makes the required changes and submits them.
+- The system validates and saves the updated information.
+- The updated information is reflected in the catalogue immediately.
+- Members with Active E-lendings can continue accessing the book without interruption.
+
+Metadata updates do not end, modify, or interrupt Active E-lendings.
+
+#### B. Increase in Digital Copy / Licence Availability
+
+When additional digital licences are acquired, the Librarian can increase the number of digital copies available for e-lending, provided multiple licensed copies are supported by the catalogue's copy-management model.
+
+**Expected behaviour:**
+
+- The Librarian selects the existing book.
+- The Librarian initiates an increase in digital copy availability.
+- The system validates the additional licensed copy information.
+- The additional digital copies are registered.
+- Each digital copy follows the one copy – one user rule.
+- The additional copies become available for new e-lending.
+- Existing Active E-lendings continue without interruption.
+
+**Important:** Increasing digital copy availability does not mean that multiple Members can access the same digital copy simultaneously. Each separately licensed digital copy can be actively e-lent to only one Member at a time.
+
+Reservation and waitlist notifications are not included in this workflow because Reservation is currently future scope.
+
+#### C. Digital File Replacement
+
+The Librarian may replace the current digital file when:
+- The publisher releases a corrected or updated edition.
+- The existing file contains errors.
+- The existing file is corrupted and needs replacement.
+
+The system must handle file replacement differently depending on whether Active E-lendings exist.
+
+**Scenario 1: No Active E-lending Exists**
+
+- The Librarian selects the existing book.
+- The Librarian chooses Replace Digital File.
+- The Librarian uploads the replacement file.
+- The system validates the uploaded file.
+- If validation fails, the system displays an error and retains the current file.
+- If validation succeeds, the system replaces the current digital file.
+- Future Members receive the replacement file when new e-lending is granted.
+
+**Scenario 2: One or More Active E-lendings Exist**
+
+- The Librarian selects the existing book.
+- The Librarian chooses Replace Digital File.
+- The Librarian uploads the replacement file.
+- The system validates the uploaded file.
+- If validation fails, the system displays an error and retains the current file.
+- If validation succeeds, the system saves the replacement as a new file version.
+- The previous file version is retained for Members who already have Active E-lendings associated with it.
+- Members with Active E-lendings continue accessing their existing file version until their respective e-lending ends or expires.
+- New Members who receive e-lending after the replacement receive the updated file version.
+
+The previous file version can be removed when no Active E-lending depends on it.
+
+**Important:** Replacing a digital file must not unintentionally interrupt Members who are currently accessing the previous version.
+
+#### D. Retiring or Removing a Digital Book
+
+The Librarian may decide to phase out a digital book and remove it from the catalogue.
+
+The system must check whether the book has any Active E-lendings before removing it.
+
+**Scenario 1: No Active E-lending Exists**
+
+- The Librarian selects the book and initiates removal.
+- The system confirms that no Active E-lending exists.
+- The book is removed from the catalogue.
+- The system retains the historical information required by completed E-lending Records.
+
+**Scenario 2: One or More Active E-lendings Exist**
+
+- The Librarian selects the book and initiates removal.
+- The system identifies the Active E-lendings associated with the book.
+- Instead of removing the book immediately, the system marks it Unavailable for New E-lending.
+- No new Member can e-lend the book.
+- The existing Active E-lendings become Unavailable for Renewal.
+- Members can continue accessing their respective books until their current expiry dates.
+- When each Active E-lending ends or expires, the system revokes the respective Member's access.
+- Once all Active E-lendings have ended or expired, the book is removed from the catalogue.
+- Historical E-lending Records are retained.
+
+**Important:** Removing a book from the catalogue does not mean deleting its historical E-lending Records. Historical records must remain available for reference.
+
+### 4.13.3 Complete Update Existing Book Flow
+
+```mermaid
+flowchart TD
+    A[Librarian opens Catalogue Management] --> B[Selects an existing book]
+    B --> C[Chooses Update Book]
+    C --> D[System displays current book information]
+    D --> E[Librarian selects the type of update]
+
+    E --> F[Metadata Update]
+    E --> G[Increase Digital Copy Availability]
+    E --> H[Replace Digital File]
+    E --> I[Retire or Remove Book]
+
+    F --> J[Validate metadata changes]
+    J --> K[Save updated book information]
+    K --> L[Reflect changes in catalogue]
+
+    G --> M[Validate additional licensed copies]
+    M --> N[Register additional digital copies]
+    N --> O[Make additional copies available for new e-lending]
+
+    H --> P[Upload replacement file]
+    P --> Q{Is the replacement file valid?}
+    Q -->|No| R[Display validation error and retain current file]
+    R --> P
+    Q -->|Yes| S{Are there Active E-lendings?}
+    S -->|No| T[Replace current digital file]
+    S -->|Yes| U[Save replacement as new file version]
+    U --> V[Retain previous version for Active E-lendings]
+    T --> W[Use replacement file for future e-lendings]
+    V --> W
+
+    I --> X{Are there Active E-lendings?}
+    X -->|No| Y[Remove book from catalogue]
+    X -->|Yes| Z[Mark Unavailable for New E-lending]
+    Z --> AA[Prevent new e-lending and renewal]
+    AA --> AB[Allow current Members access until their expiry dates]
+    AB --> AC[Wait until all Active E-lendings end or expire]
+    AC --> AD[Revoke remaining access]
+    AD --> AE[Remove book from catalogue]
+
+    L --> AF[Confirm successful update]
+    O --> AF
+    W --> AF
+    Y --> AF
+    AE --> AF
+```
+
 ## 5. Important Business Flows
 
 ### 5.1 Guest Flow
@@ -559,6 +750,24 @@ These are areas where business rules are not yet clear and need discussion befor
 | Current Member ends active e-lending early | Access is revoked and the book is removed from the catalogue. |
 
 These scenarios can be handled using the existing Catalogue Management, E-lending Renewal, and Access Termination flows.
+
+### 10.4 Book Addition and Update Scenarios
+
+| Scenario | Expected Behaviour |
+|---|---|
+| Librarian adds a new digital book with valid information and content | A new Book record is created and the book is added to the catalogue as Available for New E-lending. |
+| Librarian submits invalid book information | The system displays validation errors and allows the Librarian to correct the information. |
+| Librarian updates book metadata while Members have Active E-lendings | Metadata is updated immediately without interrupting existing access. |
+| Librarian increases digital copy / licence availability | Additional licensed digital copies are registered and made available for new e-lending, with each copy following the one copy – one user rule. |
+| Librarian replaces the digital file when no Active E-lending exists | The current digital file is replaced with the new validated file. |
+| Librarian replaces the digital file while Members have Active E-lendings | The replacement is saved as a new version. Existing Members continue accessing the previous version until their respective e-lendings end or expire. Future e-lendings use the replacement version. |
+| Librarian uploads an invalid replacement file | The system displays a validation error and retains the current file. |
+| All Active E-lendings associated with an older file version have ended or expired | The older file version is no longer required for those e-lending records and can be removed. |
+| Librarian removes a book with no Active E-lending | The book is removed from the catalogue while historical E-lending Records are retained. |
+| Librarian removes a book with one or more Active E-lendings | The book is marked Unavailable for New E-lending. Existing Members can continue accessing it until their respective expiry dates, but cannot renew. |
+| All Active E-lendings for a book marked Unavailable for New E-lending have ended or expired | The system revokes any remaining access and removes the book from the catalogue while retaining historical E-lending Records. |
+
+These scenarios are handled through Book Addition, Book Update, Digital File Replacement, and Catalogue Removal workflows.
 
 ## 11. Recommended Event Modelling Boundaries
 
