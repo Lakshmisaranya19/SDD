@@ -61,7 +61,7 @@ flowchart TD
 | Member already has this book active? | Prevent duplicate active e-lendings. |
 | Maximum active limit reached? | Maintain fair distribution of available copies. |
 
-## 5.3 Entities, Events, Triggers and State Changes
+## Entities, Events, Triggers and State Changes
 
 ### 1. Entities
 
@@ -69,31 +69,26 @@ flowchart TD
 | --- | --- |
 | Member | Borrows digital books. |
 | Book | Maintains the book status and available copy count. |
-| E-lending | Records the member's e-lending of a book, expiry date and renewal count. |
+| E-lending | Records the member's borrowed book, expiry date and renewal count. |
 
-### 2. Events and Triggers
+### 2. Events
 
-| Event | Trigger |
+| Event | Description |
 | --- | --- |
-| ELendingGranted | The member requests e-lending, and all the conditions are satisfied (the book is Active, at least one copy is available, the member does not already have an active e-lending for the same book, and the maximum active e-lending limit has not been reached). |
+| ELendingGranted | A new e-lending has been successfully granted to the Member. |
 
-### 3. State Changes
+### 3. Triggers
 
-| Event | Entity | State Change |
+| Trigger | Initiated By | Event |
 | --- | --- | --- |
-| ELendingGranted | E-lending | A new active e-lending record is created with the member, book, expiry date and renewal count set to 0 of 2. |
-| ELendingGranted | Book | Available copy count is decreased by 1. |
+| Request e-lending | Member | ELendingGranted, when all e-lending conditions are satisfied. |
 
-### 4. Scenarios Without State Changes
+### 4. State Changes
 
-| Scenario | Result |
-| --- | --- |
-| Member searches for books. | No state change. |
-| Member views book details. | No state change. |
-| Book is unavailable for new e-lending. | Display the unavailable message. |
-| All copies are checked out. | Display the availability message. |
-| Member does not choose e-lending. | No state change. |
-| Member already has an active e-lending for the same book. | Display the duplicate e-lending message. |
-| Member has reached the maximum active e-lending limit. | Display the limit reached message. |
+| Entity | Before | After | Event |
+| --- | --- | --- | --- |
+| E-lending | Record does not exist | New active record created with expiry date and renewal count set to 0 of 2 | ELendingGranted |
+| Book | Available copy count | Available copy count decreased by 1 | ELendingGranted |
 
-In all the above scenarios, no new e-lending record is created, and the available copy count remains unchanged.
+If any e-lending condition is not satisfied, no new e-lending record
+is created and the available copy count remains unchanged.

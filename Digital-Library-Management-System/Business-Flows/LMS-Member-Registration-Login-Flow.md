@@ -34,7 +34,10 @@ flowchart TD
 | Trigger | Initiated By | Event |
 | --- | --- | --- |
 | Register Account | Guest | MemberRegistered, when registration succeeds. |
-| Log In | Registered Member | MemberLoggedIn, when the submitted credentials are valid. |
+| Log In | Member | MemberLoggedIn, when the submitted credentials are valid. |
+
+A user who is not yet a registered Member is treated as a Guest until
+registration succeeds.
 
 ### 4. State Changes
 
@@ -45,7 +48,8 @@ flowchart TD
 ### 5. Login Outcome
 
 - After MemberLoggedIn, the Member can access Member features.
-- If the credentials are invalid, the system displays a login error and allows the user to enter the credentials again.
+- If the credentials are invalid, the system displays a login error
+  and allows the user to enter the credentials again.
 - Invalid credentials do not result in a MemberLoggedIn event.
 
-The flow does not specify a persistent data change for login. Therefore, no additional database state change or Session entity is assumed.
+The flow does not specify a persistent data change for login.
