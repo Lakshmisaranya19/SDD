@@ -43,39 +43,37 @@ flowchart TD
 
 ## Entities, Events, Triggers and State Changes
 
-The following are limited to the Guest Flow described in the document.
-
 ### 1. Entities
 
 | Entity | Description |
-|---|---|
-| Guest | A user who has not logged in and can explore the catalogue. |
-| Book | A digital book whose status determines whether it is eligible for new e-lending. |
-| Copy | A copy of a digital book that may be available or checked out. |
+| --- | --- |
+| Book | A digital book whose status and available copy count are checked. |
 | Member | A registered user who can log in and access Member features. |
 
-### 2. Events and Triggers
+### 2. Events
 
-| Event | Trigger |
-|---|---|
-| Application opened | Guest opens the application. |
-| Book search initiated | Guest searches for digital books. |
-| Book details viewed | Guest selects a book. |
-| Book status checked | Guest views the book details. |
-| Copy availability checked | The selected book is Active. |
-| Book unavailable message displayed | The book is Unavailable for New E-lending. |
-| All copies checked out message displayed | The book is Active, but no copy is available. |
-| Catalogue exploration continued | The book is unavailable, all copies are checked out, or the Guest chooses not to use e-lending. |
-| Member registration initiated | The book is Active, at least one copy is available, and the Guest wants to use e-lending. |
-| Account created | Registration is successful. |
-| Member logged in | The registered Member successfully logs in. |
-| Member features accessed | The Member is successfully logged in. |
+| Event | Description |
+| --- | --- |
+| MemberRegistered | A new Member account has been created. |
+| MemberLoggedIn | The newly registered Member has successfully logged in. |
 
-### 3. State Changes
+### 3. Triggers
 
-| Entity | Before | After | Trigger |
-|---|---|---|---|
-| Guest | Unregistered | Registered Member | Account created successfully. |
-| Member | Not logged in | Logged in | Successful login. |
+| Trigger | Initiated By | Event |
+| --- | --- | --- |
+| Register as a Member | Guest | MemberRegistered, when account creation succeeds. |
+| Log in | Member | MemberLoggedIn, when login succeeds. |
 
-**No Book or Copy state changes occur in the Guest Flow.** The system only checks the book status and copy availability. Borrowing a book belongs to the Member Flow.
+### 4. State Changes
+
+| Entity | Before | After | Event |
+| --- | --- | --- | --- |
+| Member | Account does not exist | Account created | MemberRegistered |
+
+After `MemberLoggedIn`, the Member is logged in and can access Member
+features. The flow does not specify whether this updates the Member
+record or creates a session, so no database change is listed for login.
+
+No Book state changes occur. The system checks the book status and
+available copy count without changing either. No e-lending record is
+created in the Guest Flow.

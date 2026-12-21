@@ -14,29 +14,38 @@ flowchart TD
     G --> I[Access Member features]
 ```
 
+## Entities, Events, Triggers and State Changes
+
 ### 1. Entities
 
 | Entity | Description |
-|---|---|
+| --- | --- |
 | Member | Represents a registered user of the digital library. |
 
 ### 2. Events
 
 | Event | Description |
-|---|---|
-| Member Registered | A new Member account has been successfully created. |
-| Member Logged In | A registered Member has successfully logged in. |
+| --- | --- |
+| MemberRegistered | A new Member account has been successfully created. |
+| MemberLoggedIn | A registered Member has successfully logged in. |
 
 ### 3. Triggers
 
-| Trigger | Initiated By | Result |
-|---|---|---|
-| Register Account | Guest | Member account is created. |
-| Login | Registered Member | Credentials are validated. If valid, the Member is logged in. |
+| Trigger | Initiated By | Event |
+| --- | --- | --- |
+| Register Account | Guest | MemberRegistered, when registration succeeds. |
+| Log In | Registered Member | MemberLoggedIn, when the submitted credentials are valid. |
 
 ### 4. State Changes
 
-| Entity | Before | After | Trigger |
-|---|---|---|---|
-| Member | Account does not exist | Account created | Register Account |
-| Member | Logged out | Logged in | Login with valid credentials |
+| Entity | Before | After | Event |
+| --- | --- | --- | --- |
+| Member | Account does not exist | New Member account created | MemberRegistered |
+
+### 5. Login Outcome
+
+- After MemberLoggedIn, the Member can access Member features.
+- If the credentials are invalid, the system displays a login error and allows the user to enter the credentials again.
+- Invalid credentials do not result in a MemberLoggedIn event.
+
+The flow does not specify a persistent data change for login. Therefore, no additional database state change or Session entity is assumed.
