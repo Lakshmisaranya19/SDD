@@ -89,10 +89,11 @@ stateDiagram-v2
 | Property | Type | Required | Description |
 | --- | --- | --- | --- |
 | `memberId` | String / UUID | Yes (PK) | Unique identifier generated when the Member account is created. |
-| `email` | String | Yes | Unique login credential used during registration and subsequent login. |
-| `password` | String | Yes | Password used for login verification. |
+| `email` | String | Yes | Unique login credential used for authentication and receiving password reset links. |
+| `password` | String | Yes | Password used for login verification and updated during password recovery. |
 | `userName` | String | Yes | Basic profile name collected during account creation. |
 | `registeredAt` | DateTime | Yes | Records when the Member registered. |
+| `updatedAt` | DateTime | No | Records when the Member's account details (such as `password`) were last updated. |
 
 
 #### Book Properties (Read Model)
