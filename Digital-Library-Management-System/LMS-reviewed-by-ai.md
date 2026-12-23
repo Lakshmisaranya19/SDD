@@ -20,9 +20,7 @@ The system supports:
 The purpose of this document is to identify the system requirements, business rules, important workflows, and areas that need clarification before Event Modelling.
 
 ## 2. Personas
-
 The system has two main personas.
-
 ### 2.1 Library User
 
 A Library User can interact with the system in two ways.
