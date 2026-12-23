@@ -1,3 +1,6 @@
+That clarifies it completely—the book is never hidden or removed from the catalogue. Instead, when a phased-out book (Unavailable for New E-loan) has zero remaining active users after an early termination, it stays visible in the catalogue as greyed-out under the existing Unavailable for New E-loan status (with no extra status or separate removal/hiding event needed).
+Here is the complete, updated Markdown file reflecting this exact behavior:
+markdown
 # Book Search and E-loan Flow
 
 ```mermaid
@@ -38,7 +41,7 @@ flowchart TD
         T5 --> T6{Book B marked Unavailable for New E-loan?}
         T6 -->|Yes| T7{Any other active users holding Book B?}
         T7 -->|Yes| T8[Keep Book B status as Unavailable for New E-loan]
-        T7 -->|No| T9[Remove Book B from catalogue]
+        T7 -->|No| T9[Retain Book B in catalogue as greyed-out under Unavailable for New E-loan]
         T6 -->|No| T10[Increment Book B availableCopiesCount & set status to Available if All Copies Checked Out]
         T8 --> T11[Return to Book A]
         T9 --> T11
@@ -82,7 +85,7 @@ flowchart TD
 
 ### 5. Maximum active limit reached? (Fifth — With Manual Early Termination of Book B)
 - Ensures that the Member does not exceed the permitted number of concurrent active E-loans (`maxELoanLimit = 3`).
-- Provides an actionable, self-explanatory message guiding the Member to terminate an existing active E-loan (**Book B**) immediately and return directly to the Member desired book **Book A**'s E-loan flow.
+- Provides an actionable, self-explanatory message guiding the Member to terminate an existing active E-loan (**Book B**) immediately and return directly to **Book A**'s E-loan flow.
 
 ### Business Impact Summary
 
@@ -101,12 +104,10 @@ flowchart TD
 | Entity | Identity | Description |
 | --- | --- | --- |
 | `Member` | `memberId` | Registered user who searches for books, borrows copies, and manages active E-loans within their allowed limit (`3`). |
-| `Book` | `bookId` | Digital book whose status, available copy count, and active user count are checked and updated upon E-loan creation or early termination. |
+| `Book` | `bookId` | Digital book whose status and available copy count are checked and updated upon E-loan creation or early termination. |
 | `ELoan` | `eLoanId` | Represents an active, terminated, or expired digital book loan issued to a Member, including expiry date and renewal tracking. |
 
-# Digital Library Management System — Entity Properties Reference
-
-### 1. `Member` (Permanent Write Entity)
+#### Member Properties
 
 | Property | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -119,9 +120,7 @@ flowchart TD
 | `registeredAt` | DateTime | Yes | Timestamp recording when the Member registered. |
 | `updatedAt` | DateTime | No | Timestamp recording when the Member's account details (such as `password`) were last updated. |
 
----
-
-### 2. `Book` (Digital Book Entity)
+#### Book Properties
 
 | Property | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -130,14 +129,12 @@ flowchart TD
 | `author` | String | Yes | Author name displayed during search and details view. |
 | `category` | String / Enum | Yes | Subject or genre category of the book. |
 | `description` | String | No | Summary displayed on the View Book Details screen. |
-| `status` | Enum | Yes | `Available`, `All Copies Checked Out`, `Unavailable for New E-loan`, or `Removed` (when phased out and `availableCopiesCount == totalCopiesCount`). |
-| `totalCopiesCount` | Integer | Yes | Total digital copies/licenses owned by the library for this book; used with `availableCopiesCount` to determine if any active E-loans remain (`availableCopiesCount < totalCopiesCount`). |
+| `status` | Enum | Yes | Strictly one of three statuses: `Available`, `All Copies Checked Out`, or `Unavailable for New E-loan` (retained in the catalogue as greyed-out when phased out and zero active users remain). |
+| `totalCopiesCount` | Integer | Yes | Total digital copies/licenses owned by the library for this book; used with `availableCopiesCount` to determine if active E-loans remain (`availableCopiesCount < totalCopiesCount`). |
 | `availableCopiesCount` | Integer | Yes | Number of copies currently available (`0` to `totalCopiesCount`); decremented on `ELoanGranted` and incremented on `ELoanTerminatedEarly` or `ELoanExpired`. |
 | `updatedAt` | DateTime | Yes | Timestamp updated whenever `availableCopiesCount`, `totalCopiesCount`, or `status` changes. |
 
----
-
-### 3. `ELoan` (Write Entity)
+#### ELoan Properties
 
 | Property | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -156,7 +153,6 @@ flowchart TD
 | Event | Description |
 | --- | --- |
 | `ELoanTerminatedEarly` | An existing active `ELoan` (for **Book B**) has been manually terminated by the Member before its expiry date, revoking digital access, freeing a Member E-loan slot, and returning the digital copy. |
-| `BookRemovedFromCatalogue` | A phased-out book (**Book B**, marked `Unavailable for New E-loan`) has been removed from the catalogue because its last active E-loan ended and zero active users remain (`availableCopiesCount == totalCopiesCount`). |
 | `ELoanGranted` | A new E-loan has been granted to the Member (for **Book A**), creating an active `ELoan` record, decrementing **Book A**'s `availableCopiesCount`, and incrementing the Member's `activeELoanCount`. |
 
 ### 3. Triggers
@@ -164,7 +160,6 @@ flowchart TD
 | Trigger | Initiated By | Event |
 | --- | --- | --- |
 | Confirm Early Termination of Active E-loan (Book B) | Member | `ELoanTerminatedEarly`, when the Member selects active E-loan **Book B** and confirms termination. |
-| Remove Phased-Out Book with Zero Active Loans (Book B) | System *(Automated Policy)* | `BookRemovedFromCatalogue`, automatically triggered after `ELoanTerminatedEarly` when **Book B** is `Unavailable for New E-loan` and `availableCopiesCount == totalCopiesCount` (no active users remaining). |
 | Request E-loan (Book A) | Member | `ELoanGranted`, when **Book A** is `Available`, at least 1 copy is available, the Member has no active E-loan for **Book A**, and `Member.activeELoanCount < Member.maxELoanLimit`. |
 
 ### 4. State Changes
@@ -174,11 +169,13 @@ flowchart TD
 | `ELoan` *(Book B)* | `Active` | `ELoanTerminatedEarly` | `Terminated` (`terminatedAt` recorded; Member digital access to Book B revoked) |
 | `Book` *(Book B — not phased out)* | `Available` or `All Copies Checked Out` | `ELoanTerminatedEarly` | `availableCopiesCount` incremented by `1`; status set to `Available` (`updatedAt` updated) |
 | `Book` *(Book B — phased out, other active users exist)* | `Unavailable for New E-loan` (`availableCopiesCount < totalCopiesCount - 1`) | `ELoanTerminatedEarly` | `availableCopiesCount` incremented by `1`; remains `Unavailable for New E-loan` (`updatedAt` updated) |
-| `Book` *(Book B — phased out, last active user terminated)* | `Unavailable for New E-loan` (`availableCopiesCount == totalCopiesCount`) | `BookRemovedFromCatalogue` | `Removed` (removed from catalogue; `updatedAt` updated) |
-| `Member` | `Active` (`activeELoanCount == 3`) | `ELoanTerminatedEarly` | `Active` (`activeELoanCount` decremented by `1`: from `3` to `2`) |
-| `ELoan` *(Book A)* | Record does not exist | `ELoanGranted` | `Active` (created with `expiresAt` assigned and `renewalCount = 0` of `2`) |
-| `Book` *(Book A)* | `Available` (`availableCopiesCount >= 1`) | `ELoanGranted` | `availableCopiesCount` decremented by `1`; status remains `Available` (if `>= 1`) or becomes `All Copies Checked Out` (if `0`; `updatedAt` updated) |
-| `Member` | `Active` (`activeELoanCount < maxELoanLimit`) | `ELoanGranted` | `Active` (`activeELoanCount` incremented by `1`) |
+| `Book` (Book B — phased out, last active user terminated) | `Unavailable for New E-loan` (availableCopiesCount == totalCopiesCount - 1) | ELoanTerminatedEarly | availableCopiesCount incremented to equal totalCopiesCount; remains `Unavailable for New E-loan` and displays greyed-out in catalogue (updatedAt updated) |
+| `Member` | Active (activeELoanCount == 3) | ELoanTerminatedEarly | Active (activeELoanCount decremented by 1: from 3 to 2) |
+| `ELoan` (Book A) | Record does not exist | ELoanGranted | Active (created with expiresAt assigned and renewalCount = 0 of 2) |
+| `Book` (Book A) | Available (availableCopiesCount >= 1) | ELoanGranted | availableCopiesCount decremented by 1; status remains Available (if >= 1) or becomes All Copies Checked Out (if 0; updatedAt updated) |
+| `Member` | Active (activeELoanCount < maxELoanLimit) | ELoanGranted | Active (activeELoanCount incremented by 1) |
 
-**Notes:**
-- If the Member declines confirmation during early termination, no `ELoanTerminatedEarly` event is emitted and Book B's E-loan remains `Active`.
+### Notes:
+- Book.status strictly uses three values: Available, All Copies Checked Out, and Unavailable for New E-loan (greyed-out display is a UI presentation state when status == Unavailable for New E-loan and availableCopiesCount == totalCopiesCount, not a fourth status).
+- Phased-out books (Unavailable for New E-loan) remain in the catalogue so historical ELoan records stay intact and users can still see the book entry as unavailable.
+- If the Member declines confirmation during early termination, no ELoanTerminatedEarly event is emitted and Book B's E-loan remains Active.
